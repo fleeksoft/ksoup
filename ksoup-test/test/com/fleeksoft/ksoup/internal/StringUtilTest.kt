@@ -159,6 +159,17 @@ class StringUtilTest {
     }
 
     @Test
+    fun testColonsInRelativeUrls() {
+        val base = "https://example.com/docs/index.html"
+        assertEquals("https://example.com/docs/index.html?time=12:30", StringUtil.resolve(base, "?time=12:30"))
+        assertEquals("https://example.com/docs/index.html#part:2", StringUtil.resolve(base, "#part:2"))
+        assertEquals("https://example.com/docs/items/a:b", StringUtil.resolve(base, "items/a:b"))
+        assertEquals("https://cdn.example.com:8080/img", StringUtil.resolve(base, "//cdn.example.com:8080/img"))
+        assertEquals("git+ssh://example.com/repo", StringUtil.resolve(base, "git+ssh://example.com/repo"))
+        assertEquals("mailto:team@example.com", StringUtil.resolve(base, "mailto:team@example.com"))
+    }
+
+    @Test
     fun stripsControlCharsFromUrls() {
         assertEquals("foo:bar", StringUtil.resolve("\nhttps://\texample.com/", "\r\nfo\to:ba\br"))
     }
