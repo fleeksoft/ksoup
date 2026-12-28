@@ -71,9 +71,10 @@ object URLUtil {
         return finalUrl.toString()
     }
 
-    private fun isAbsoluteUrl(url: String): Boolean {
-        return url.length > 2 && url.contains(":")
-    }
+    // RFC 3986 section 3.1: only a leading scheme makes a reference absolute.
+    private val schemePrefix = Regex("^[A-Za-z][A-Za-z0-9+.-]*:")
+
+    private fun isAbsoluteUrl(url: String): Boolean = schemePrefix.containsMatchIn(url)
 
     private fun mergePaths(basePath: String, relativePath: String): String {
         val baseDir = if (basePath.endsWith("/")) basePath else basePath.substring(0, basePath.lastIndexOf('/') + 1)
