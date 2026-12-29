@@ -1,20 +1,18 @@
 product:
-  type: lib
-  platforms: [ jvm, js, wasm, android, linuxX64, linuxArm64, tvosArm64, tvosX64, tvosSimulatorArm64, macosX64, macosArm64, iosArm64, iosSimulatorArm64, iosX64, mingwX64, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, androidNativeX86, androidNativeX64, androidNativeArm32, androidNativeArm64 ]
+  type: kmp/lib
+  platforms: [jvm, js, wasmJs, android, linuxX64, linuxArm64, tvosArm64, tvosX64, tvosSimulatorArm64, macosX64, macosArm64, iosArm64, iosSimulatorArm64, iosX64, mingwX64, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, androidNativeX86, androidNativeX64, androidNativeArm32, androidNativeArm64]
 
-apply: [ ../common.module-template.yaml ]
+description: HTTP requests and HTML parsing with Ksoup and Ktor.
+
+apply: [//publishing.module-template.yaml]
 
 aliases:
-  - jvmAndAndroid: [ jvm, android ]
-  - concurrent: [ jvm, android, linuxX64, linuxArm64, tvosArm64, tvosX64, tvosSimulatorArm64, macosX64, macosArm64, iosArm64, iosSimulatorArm64, iosX64, mingwX64, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, androidNativeX86, androidNativeX64, androidNativeArm32, androidNativeArm64 ]
-  - androidNative: [ androidNativeX86, androidNativeX64, androidNativeArm32, androidNativeArm64 ]
-
-repositories:
-  - mavenLocal
+  - jvmAndAndroid: [jvm, android]
+  - concurrent: [jvm, android, linuxX64, linuxArm64, tvosArm64, tvosX64, tvosSimulatorArm64, macosX64, macosArm64, iosArm64, iosSimulatorArm64, iosX64, mingwX64, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, androidNativeX86, androidNativeX64, androidNativeArm32, androidNativeArm64]
 
 dependencies:
   - $libs.kotlinx.coroutines.core
-  - ../ksoup-kotlinx: exported
+  - //ksoup-kotlinx: exported
   - $libs.ktor.client.core: exported
 
 dependencies@jvmAndAndroid:
@@ -26,7 +24,7 @@ dependencies@apple:
 dependencies@js:
   - $libs.ktor.client.js
 
-dependencies@wasm:
+dependencies@wasmJs:
   - $libs.ktor.client.js
 
 dependencies@mingw:
@@ -40,4 +38,8 @@ dependencies@androidNative:
 
 test-dependencies:
   - $libs.kotlinx.coroutines.test
-  - ../ksoup-kotlinx
+  - //ksoup-kotlinx
+
+settings:
+  android:
+    namespace: com.fleeksoft.ksoup.network

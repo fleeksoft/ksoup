@@ -159,7 +159,8 @@ Ksoup is an open source project, a Kotlin Multiplatform port of jsoup, distribut
 ## Development and Support
 For questions about usage and general inquiries, please refer to [GitHub Discussions](https://github.com/fleeksoft/ksoup/discussions).
 
-If you wish to contribute, please read the [Contributing Guidelines](CONTRIBUTING.md).
+Ksoup builds with Kotlin Toolchain 0.15.0 and Kotlin 2.4.21. See the
+[contributing guide](CONTRIBUTING.md#building) for build, test and Maven Local commands.
 
 To report any issues, visit our [GitHub issues](https://github.com/fleeksoft/ksoup/issues), Please ensure to check for duplicates before submitting a new issue.
 

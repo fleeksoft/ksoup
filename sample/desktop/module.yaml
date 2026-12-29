@@ -1,8 +1,8 @@
 product: jvm/app
 
-dependencies:
-    - ../shared
-    - $compose.desktop.currentOs
+apply: [//common.module-template.yaml]
 
-settings:
-    compose: enabled
+dependencies:
+  - //shared
+  - $libs.ksoup.network
+  - $compose.desktop.currentOs

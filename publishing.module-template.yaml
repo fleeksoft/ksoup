@@ -1,0 +1,25 @@
+apply: [//common.module-template.yaml]
+
+repositories:
+  - url: mavenLocal
+    resolve: false
+    publish: true
+
+settings:
+  publishing:
+    enabled: true
+    group: com.fleeksoft.ksoup
+    version: 0.2.6
+    publishSources: true
+    signArtifacts: true
+    mavenCentral: enabled
+    pom:
+      url: https://github.com/fleeksoft/ksoup
+      scm: https://github.com/fleeksoft/ksoup.git
+      licenses:
+        - name: MIT License
+          url: https://opensource.org/license/MIT
+      developers:
+        - name: Sabeeh Ul Hussnain Anjum
+          email: fleeksoft@gmail.com
+          organization: Fleek Soft

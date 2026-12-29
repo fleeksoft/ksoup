@@ -1,18 +1,21 @@
 product:
-  type: lib
+  type: kmp/lib
   platforms: [jvm, android, iosArm64, iosSimulatorArm64, iosX64]
+
+apply: [//common.module-template.yaml]
 
 dependencies:
   - $compose.foundation: exported
-  - $compose.material3: exported
-  - ../../ksoup
-  - ../../ksoup-network
+  - org.jetbrains.compose.material3:material3:1.9.0: exported
+  # The apps supply the runtime so Android HTTP dependencies don't affect iosX64.
+  - $libs.ksoup.network: compile-only
 
 dependencies@android:
-  # Compose integration with Android activities
-  - androidx.activity:activity-compose:1.7.2: exported
+  - androidx.activity:activity-compose:1.8.2: exported
   - androidx.appcompat:appcompat:1.6.1: exported
 
 settings:
-  compose:
-    enabled: true
+  android:
+    compileSdk: 37
+    minSdk: 24
+    namespace: com.fleeksoft.ksoup.sample.shared

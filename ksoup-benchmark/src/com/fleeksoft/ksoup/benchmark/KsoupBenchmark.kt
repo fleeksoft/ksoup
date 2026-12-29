@@ -1,6 +1,5 @@
 package com.fleeksoft.ksoup.benchmark
 
-import com.fleeksoft.ksoup.BuildConfig
 import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Document
 import kotlinx.benchmark.*
@@ -13,14 +12,14 @@ import kotlinx.io.readString
 @State(Scope.Benchmark)
 @Warmup(iterations = 5)
 @Measurement(iterations = 5, time = 1, timeUnit = BenchmarkTimeUnit.SECONDS)
-class KsoupBenchmark {
+open class KsoupBenchmark {
     private lateinit var fileData: String
     private lateinit var doc1: Document
 
     @Setup
     fun setUp() {
         fileData =
-            SystemFileSystem.source(Path("${BuildConfig.PROJECT_ROOT}/ksoup-test/testResources/test.txt")).buffered().readString()
+            SystemFileSystem.source(Path("ksoup-test/testResources/test.txt")).buffered().readString()
         doc1 = parseHtml()
     }
 

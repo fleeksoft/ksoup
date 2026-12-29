@@ -1,20 +1,19 @@
 product:
-  type: lib
-  platforms: [ jvm, js, wasm, android, linuxX64, linuxArm64, tvosArm64, tvosX64, tvosSimulatorArm64, macosX64, macosArm64, iosArm64, iosSimulatorArm64, iosX64, mingwX64, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, androidNativeX86, androidNativeX64, androidNativeArm32, androidNativeArm64 ]
+  type: kmp/lib
+  platforms: [jvm, js, wasmJs, android, linuxX64, linuxArm64, tvosArm64, tvosX64, tvosSimulatorArm64, macosX64, macosArm64, iosArm64, iosSimulatorArm64, iosX64, mingwX64, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, androidNativeX86, androidNativeX64, androidNativeArm32, androidNativeArm64]
 
-apply: [ ../common.module-template.yaml ]
+description: Kotlin Multiplatform HTML and XML parser with a DOM and CSS selectors.
+
+apply: [//publishing.module-template.yaml]
 
 aliases:
-  - jvmAndAndroid: [ jvm, android ]
-  - androidNative: [ androidNativeX86, androidNativeX64, androidNativeArm32, androidNativeArm64 ]
-
-repositories:
-  - mavenLocal
+  - jvmAndAndroid: [jvm, android]
 
 dependencies:
   - $libs.fleeksoft.io.core: exported
   - $libs.fleeksoft.charset: exported
   - $libs.stately.concurrency
 
-test-dependencies:
-  - $kotlin-test
+settings:
+  android:
+    namespace: com.fleeksoft.ksoup

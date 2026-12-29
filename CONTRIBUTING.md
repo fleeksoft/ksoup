@@ -29,8 +29,51 @@ familiarize yourself with the following guidelines:
 
 ## Building
 
-This library is built with Gradle.
+Use the checked-in Kotlin Toolchain 0.15.0 wrapper with Kotlin 2.4.21. Run the commands
+from the repository root. Use `kotlin.bat` on Windows. The full build needs macOS with
+Xcode for Apple targets and Android SDK 36 for Android. The web tests use Node.js 26.
 
-* Run `./gradlew build` to build the entire project. It also runs all the tests.
-* Run `./gradlew <module>:check` to test only the module you are working on.
-* Run `./gradlew <module>:jvmTest` to perform only the fast JVM tests of a multiplatform module.
+```sh
+./kotlin build
+./runTests.sh
+./publishToMaven.sh
+ruby scripts/verify-maven-local.rb
+```
+
+The build compiles the modules in [project.yaml](project.yaml). Run the tests separately.
+`./runTests.sh` runs the parser suite with core, kotlinx-io and Okio, plus the network
+suite, on the JVM, Android (debug and release unit tests), JS, Wasm/JS and the host
+native platform. Both web suites run under Node so they can read the fixture files.
+For simulator tests, install the corresponding simulator runtime in Xcode.
+
+Use `--include-classes '*'` when invoking the JVM or Android test runner directly.
+The default JUnit name filter misses integration tests and platform-specific classes.
+`runTests.sh` includes them automatically and runs native suites one at a time to keep
+the large-document timing checks independent.
+
+```sh
+./runTests.sh all jvm
+./runTests.sh kotlinx js wasmJs
+./runTests.sh okio macosArm64 iosSimulatorArm64
+./kotlin test -m ksoup-network-test -p jvm --include-classes '*'
+./kotlin run -m ksoup-benchmark-runner -- -l
+```
+
+Edit the shared parser tests in `ksoup-test/test` and `ksoup-test/test@jvmAndAndroid`.
+The test fixture plugin prepares them for each I/O backend and expands compressed
+fixtures in the build directory. The three test modules have isolated classpaths.
+
+Local publication installs the five public libraries under
+`~/.m2/repository/com/fleeksoft/ksoup/`. The verifier checks the published platforms
+and artifact checksums against each module's configuration.
+
+To keep separate build outputs, pass `--build-dir` to `./kotlin build` and set
+`KSOUP_BUILD_DIR` to the same directory for the test and publish scripts.
+
+### Sample applications
+
+The [sample project](sample/project.yaml) consumes `ksoup-network` from Maven Local.
+After publishing, run `./kotlin build --project-dir sample` to build the shared UI
+and the Android, desktop and iOS apps. The Android app needs compile SDK 37.
+The iOS build can run unsigned. Set the development team in Xcode to install on a device.
+Keep [the sample dependency](sample/libs.versions.toml) in sync with the published version.

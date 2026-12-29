@@ -1,0 +1,2 @@
+[libraries]
+ksoup-network = { module = "com.fleeksoft.ksoup:ksoup-network", version = "0.2.6" }

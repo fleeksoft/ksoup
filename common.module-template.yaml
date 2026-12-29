@@ -1,13 +1,10 @@
 settings:
   kotlin:
-    apiVersion: 2.0
-    languageVersion: 2.0
+    # Kotlin 2.5 drops macosX64 and tvosX64.
+    version: 2.4.21
+    freeCompilerArgs: [-Xexpect-actual-classes]
   jvm:
     release: 17
   android:
-    compileSdk: 35
+    compileSdk: 36
     minSdk: 21
-    namespace: "com.fleeksoft.ksoup"
-
-test-dependencies:
-  - $kotlin-test

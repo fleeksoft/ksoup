@@ -1,0 +1,16 @@
+product: jvm/app
+
+dependencies:
+  - //ksoup-benchmark
+  - $libs.jmh.core
+
+settings:
+  kotlin:
+    version: 2.4.21
+  jvm:
+    release: 17
+    mainClass: org.openjdk.jmh.Main
+  java:
+    annotationProcessing:
+      processors:
+        - $libs.jmh.generator

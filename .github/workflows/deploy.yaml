@@ -3,38 +3,23 @@ name: publish
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  build:
-    strategy:
-      matrix:
-        buildType:
-          - "core"
-          - "kotlinx"
-          - "okio"
+  publish:
     runs-on: macos-latest
-    name: Publish ${{ matrix.buildType }}
     steps:
       - uses: actions/checkout@v6
-      - name: Setup JDK 17
-        uses: actions/setup-java@v5
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      - name: Setup gradle
-        uses: gradle/actions/setup-gradle@v5
-
-      - name: Publish ${{ matrix.buildType }}
+      - name: Check local publications
         run: |
-          chmod +x ./publishToMaven.sh
-          ./publishToMaven.sh --remote ${{ matrix.buildType }}
-        working-directory: ${{ github.workspace }}
+          ./publishToMaven.sh
+          ruby scripts/verify-maven-local.rb
+      - name: Upload signed libraries for manual release
+        run: ./publishToMaven.sh --remote
         env:
-          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
-          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
-          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_KEY }}
-          ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.GPG_KEY_ID }}
-          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_KEY_PASSWORD }}
-
-      - name: Success message
-        run: echo "Publishing of ${{ matrix.buildType }} completed successfully."
+          KOTLIN_TOOLCHAIN_MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          KOTLIN_TOOLCHAIN_MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          KOTLIN_TOOLCHAIN_SIGNING_KEY: ${{ secrets.GPG_KEY }}
+          KOTLIN_TOOLCHAIN_SIGNING_KEY_ID: ${{ secrets.GPG_KEY_ID }}
+          KOTLIN_TOOLCHAIN_SIGNING_KEY_PASSPHRASE: ${{ secrets.GPG_KEY_PASSWORD }}

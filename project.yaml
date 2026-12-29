@@ -1,0 +1,17 @@
+modules:
+  - build-plugins/test-fixtures
+  - ksoup
+  - ksoup-benchmark
+  - ksoup-benchmark-runner
+  - ksoup-io
+  - ksoup-io-fake
+  - ksoup-kotlinx
+  - ksoup-network
+  - ksoup-network-test
+  - ksoup-okio
+  - ksoup-test
+  - ksoup-test-kotlinx
+  - ksoup-test-okio
+
+plugins:
+  - //build-plugins/test-fixtures

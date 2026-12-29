@@ -12,3 +12,6 @@ xcuserdata
 /kotlin-js-store/
 .kotlin
 .fleet
+/sample/ios/module.xcodeproj/
+/sample/ios/src/Info.plist
+/sample/ios/src/Assets.xcassets/

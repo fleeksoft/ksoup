@@ -1,24 +1,28 @@
 product:
-  type: lib
-  platforms: [ jvm, js, android, linuxX64, linuxArm64, tvosArm64, tvosX64, tvosSimulatorArm64, macosX64, macosArm64, iosArm64, iosSimulatorArm64, iosX64, mingwX64 ]
+  type: kmp/lib
+  platforms: [jvm, js, android, linuxX64, linuxArm64, tvosArm64, tvosX64, tvosSimulatorArm64, macosX64, macosArm64, iosArm64, iosSimulatorArm64, iosX64, mingwX64]
 
-apply: [ ../common.module-template.yaml ]
+apply: [//common.module-template.yaml]
 
 aliases:
-  - jvmAndAndroid: [ jvm, android ]
-
-repositories:
-  - mavenLocal
+  - jvmAndAndroid: [jvm, android]
 
 dependencies:
   - $libs.kotlinx.io
   - $libs.kotlinx.benchmark.runtime
-  - ../ksoup
+  - //ksoup
+
+dependencies@jvmAndAndroid:
+  - $libs.jmh.core
 
 dependencies@jvm:
   - $libs.jsoup
   - $libs.jspecify: compile-only
 
 settings:
+  android:
+    namespace: com.fleeksoft.ksoup.benchmark
+
+settings@native:
   kotlin:
-    optIns: [ kotlinx.cinterop.BetaInteropApi, kotlinx.cinterop.UnsafeNumber, kotlinx.cinterop.ExperimentalForeignApi, kotlin.experimental.ExperimentalNativeApi ]
+    optIns: [kotlinx.cinterop.BetaInteropApi, kotlinx.cinterop.UnsafeNumber, kotlinx.cinterop.ExperimentalForeignApi, kotlin.experimental.ExperimentalNativeApi]

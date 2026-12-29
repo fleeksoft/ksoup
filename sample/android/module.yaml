@@ -1,10 +1,14 @@
 product: android/app
 
-apply: [ ../../common.module-template.yaml ]
+apply: [//common.module-template.yaml]
 
 dependencies:
-    - ../shared
+  - //shared
+  - $libs.ksoup.network
 
 settings:
-    compose:
-        enabled: true
+  android:
+    compileSdk: 37
+    minSdk: 24
+    namespace: com.fleeksoft.ksoup.sample
+    applicationId: com.fleeksoft.ksoup.sample

@@ -1,0 +1,10 @@
+repositories:
+  - url: mavenLocal
+
+settings:
+  kotlin:
+    version: 2.4.21
+  compose:
+    enabled: true
+    # Keep the Intel iOS simulator variant used by shared.
+    version: 1.10.3

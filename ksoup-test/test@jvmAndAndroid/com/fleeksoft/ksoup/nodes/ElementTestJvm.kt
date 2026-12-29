@@ -1,7 +1,7 @@
 package com.fleeksoft.ksoup.nodes
 
 import com.fleeksoft.ksoup.Ksoup
-import org.junit.Test
+import kotlin.test.Test
 import kotlin.test.assertEquals
 
 

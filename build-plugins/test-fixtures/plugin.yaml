@@ -1,0 +1,20 @@
+tasks:
+  prepare:
+    action: !com.fleeksoft.ksoup.build.prepareTests
+      moduleName: ${module.name}
+      sources: ${project.rootDir}/ksoup-test/test
+      jvmSources: ${project.rootDir}/ksoup-test/test@jvmAndAndroid
+      resources: ${project.rootDir}/ksoup-test/testResources
+      commonOutput: ${taskOutputDir}/common
+      jvmOutput: ${taskOutputDir}/jvmAndAndroid
+      fixtures: ${taskOutputDir}/fixtures
+
+generated:
+  sources:
+    - directory: ${tasks.prepare.action.commonOutput}
+      fragment:
+        isTest: true
+    - directory: ${tasks.prepare.action.jvmOutput}
+      fragment:
+        isTest: true
+        modifier: "@jvmAndAndroid"

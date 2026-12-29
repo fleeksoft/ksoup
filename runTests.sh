@@ -1,98 +1,68 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+build_dir=${KSOUP_BUILD_DIR:-"$PWD/build"}
 
-# Stop the script if any command fails
-set -e
+case ${1:-all} in
+  all)     modules=(ksoup-test ksoup-test-kotlinx ksoup-test-okio ksoup-network-test) ;;
+  core)    modules=(ksoup-test) ;;
+  kotlinx) modules=(ksoup-test-kotlinx ksoup-network-test) ;;
+  okio)    modules=(ksoup-test-okio) ;;
+  *) echo "Usage: $0 [all|core|kotlinx|okio] [platform ...]" >&2; exit 2 ;;
+esac
+if (( $# )); then shift; fi
+filter=(--build-dir "$build_dir")
+for module in "${modules[@]}"; do
+  filter+=(-m "$module")
+done
 
-# Function to run tests for a specific configuration
-run_tests() {
-    local libBuildType="$1"
-    shift
-    local tasks=("$@")
-
-    if [ ${#tasks[@]} -eq 0 ]; then
-      echo "No specific tasks provided, running all default tests..."
-     # tasks=("jvmTest" "testDebugUnitTest" "testReleaseUnitTest" "jsTest" "wasmJsTest" "iosX64Test" "iosSimulatorArm64Test" "macosX64Test" "macosArm64Test" "tvosX64Test" "tvosSimulatorArm64Test")
-    tasks=("jvmTest" "testDebugUnitTest" "jsTest" "wasmJsNodeTest" "macosArm64Test")
-   fi
-
-     echo "Running tests with libBuildType=$libBuildType and tasks=${tasks[*]}..."
-
-    # Remove build directories if they exist
-    echo "clean build"
-
-    # Determine which projects to include in testing
-    local projects=("ksoup-test")
-
-    # Only include ksoup-network-test if libBuildType is kotlinx
-    if [ "$libBuildType" = "kotlinx" ]; then
-        projects+=("ksoup-network-test")
-        echo "Including ksoup-network-test module in tests"
-    else
-        echo "Skipping ksoup-network-test module (only runs with libBuildType=kotlinx)"
-    fi
-
-    # Clean all relevant projects
-    local clean_tasks=()
-    for project in "${projects[@]}"; do
-        clean_tasks+=("$project:clean")
-    done
-    ./gradlew "${clean_tasks[@]}" -PlibBuildType="$libBuildType" --quiet --warning-mode=none
-
-    for task in "${tasks[@]}"; do
-      start_time=$(date +%s)
-      echo "Running $task... $libBuildType"
-
-      # Build the project list for this task
-      local project_tasks=()
-      for project in "${projects[@]}"; do
-        project_tasks+=("$project:$task")
-      done
-
-      # Run the task on the selected projects
-      ./gradlew "${project_tasks[@]}" -PlibBuildType="$libBuildType" --quiet --warning-mode=none
-
-      end_time=$(date +%s)
-      duration=$((end_time - start_time))
-      echo "Task $task completed in $duration seconds."
-    done
-}
-
-# Supported parameters
-SUPPORTED_PARAMS=("core" "okio" "kotlinx")
-
-# Function to check if the provided parameter is supported
-is_supported_param() {
-    local param="$1"
-    for supported_param in "${SUPPORTED_PARAMS[@]}"; do
-        if [ "$supported_param" == "$param" ]; then
-            return 0
-        fi
-    done
-    return 1
-}
-
-# Main script logic
-if [ "$#" -ge 1 ]; then
-    libBuildType="$1"
-    shift
-
-    if is_supported_param "$libBuildType"; then
-        # If there's only one argument left and it contains spaces, split it into an array
-        if [ "$#" -eq 1 ] && [[ "$1" == *" "* ]]; then
-            # Split the string into an array using space as delimiter
-            IFS=' ' read -r -a task_array <<< "$1"
-            run_tests "$libBuildType" "${task_array[@]}"
-        else
-            run_tests "$libBuildType" "$@"
-        fi
-    else
-        echo "Error: Unsupported parameter '$libBuildType'. Supported parameters are: ${SUPPORTED_PARAMS[*]}"
-        exit 1
-    fi
-else
-    for param in "${SUPPORTED_PARAMS[@]}"; do
-        run_tests "$param"
-    done
+if (( $# == 0 )); then
+  set -- jvm android androidRelease js wasmJs
+  case "$(uname -sm)" in
+    "Darwin arm64") set -- "$@" macosArm64 ;;
+    "Darwin x86_64") set -- "$@" macosX64 ;;
+    "Linux x86_64") set -- "$@" linuxX64 ;;
+    "Linux aarch64") set -- "$@" linuxArm64 ;;
+  esac
+elif (( $# == 1 )); then
+  # Older callers pass a space-separated list of tasks as a single argument.
+  read -r -a targets <<< "$1"
+  set -- "${targets[@]}"
 fi
 
-echo "All tests ran successfully!"
+for target in "$@"; do
+  case "$target" in
+    testDebugUnitTest) target=android ;;
+    testReleaseUnitTest) target=androidRelease ;;
+    wasmJsNodeTest) target=wasmJs ;;
+    *Test) target=${target%Test} ;;
+  esac
+  echo "Testing ${modules[*]} on $target"
+  case "$target" in
+    js|wasmJs)
+      variant=debug
+      if [[ $target == js ]]; then variant=release; fi
+      ./kotlin build "${filter[@]}" --platform "$target" --variant "$variant"
+      for module in "${modules[@]}"; do
+        echo "Running $module on $target"
+        node scripts/test-node.mjs "$target" "$module" "$build_dir"
+      done
+      ;;
+    androidRelease)
+      ./kotlin test "${filter[@]}" --platform android --variant release --include-classes '*' ;;
+    jvm|android)
+      # JUnit's default class name filter misses *IT, *TestJvm and nested suites.
+      ./kotlin test "${filter[@]}" --platform "$target" --include-classes '*' ;;
+    *)
+      # The native regression tests include wall-clock limits on very large documents.
+      # Run one backend at a time so the three parser suites don't compete for CPU.
+      variant=debug
+      if [[ $target == macosX64 && $(uname -m) == arm64 ]]; then
+        variant=release  # Run optimized code under Rosetta.
+      fi
+      for module in "${modules[@]}"; do
+        ./kotlin test --build-dir "$build_dir" -m "$module" --platform "$target" --variant "$variant"
+      done
+      ;;
+  esac
+done

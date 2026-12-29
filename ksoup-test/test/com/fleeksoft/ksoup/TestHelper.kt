@@ -21,7 +21,7 @@ object TestHelper {
     }
 
     fun getResourceAbsolutePath(resourceName: String): String {
-        return "${BuildConfig.PROJECT_ROOT}/ksoup-test/testResources/$resourceName"
+        return "${BuildConfig.RESOURCES}/$resourceName"
     }
 
     fun readResourceAsString(resourceName: String): String {

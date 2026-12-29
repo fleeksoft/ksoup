@@ -1,9 +1,7 @@
 product: ios/app
 
-dependencies:
-    - ../shared
+apply: [//common.module-template.yaml]
 
-settings:
-    compose: enabled
-    ios:
-        teamId: <your team ID here> # See https://developer.apple.com/help/account/manage-your-team/locate-your-team-id/
+dependencies:
+  - //shared
+  - $libs.ksoup.network
