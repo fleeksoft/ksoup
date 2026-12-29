@@ -7,7 +7,7 @@ kotlinx-benchmark = "0.6.0"
 jmh = "1.37"
 jsoup = "1.24.1" # for testing only
 jspecify = "1.0.1"
-fleeksoft-io = "0.0.9-alpha1"
+fleeksoft-io = "0.0.9"
 
 [libraries]
 jmh-core = { module = "org.openjdk.jmh:jmh-core", version.ref = "jmh" }
