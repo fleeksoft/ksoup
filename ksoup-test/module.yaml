@@ -12,7 +12,6 @@ repositories:
 
 test-dependencies:
   - $libs.fleeksoft.io.kotlinx
-  - $libs.korlibs.io
   - $libs.kotlinx.io
   - $libs.kotlinx.coroutines.test
   - $libs.kotlinx.datetime

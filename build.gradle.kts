@@ -27,7 +27,6 @@ allprojects {
         google()
         gradlePluginPortal()
         mavenLocal()
-        maven("https://maven.pkg.jetbrains.space/kotlin/p/kotlin/dev")
     }
     version = REAL_VERSION
     group = GROUP
@@ -305,7 +304,7 @@ class MicroAmper(val project: Project) {
         }
 
         project.kotlin.sourceSets {
-            if ("native" in needed) ssDependsOn("native", "common")
+            if ("nonJvm" in needed) ssDependsOn("nonJvm", "common")
             if ("native" in needed && "nonJvm" in needed) ssDependsOn("native", "nonJvm")
             if ("posix" in needed) ssDependsOn("posix", "native")
             if ("apple" in needed) ssDependsOn("apple", "posix")
@@ -356,7 +355,8 @@ class MicroAmper(val project: Project) {
                     nodejs {
                         testTask {
                             useMocha {
-                                timeout = "15s"
+                                // DocumentTest clones a 100,000-element tree, which can take over 15s on Node.
+                                timeout = if (project.name == "ksoup-test") "30s" else "15s"
                             }
                         }
                     }

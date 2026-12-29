@@ -12,7 +12,6 @@ import com.fleeksoft.ksoup.io.internal.ControllableInputStream
 import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.parseInput
 import com.fleeksoft.ksoup.parser.Parser
-import korlibs.io.lang.toByteArray
 import kotlinx.coroutines.test.runTest
 import kotlin.math.min
 import kotlin.test.*
@@ -410,7 +409,7 @@ class DataUtilTest {
         val html = sb.toString()
 
 
-        val bytes: ByteArray = html.toByteArray()
+        val bytes = html.encodeToByteArray()
         val input = ControllableInputStream.wrap(BufferedOnceAvailableStream(bytes), 0)
 
         val charsetDoc = DataUtil.detectCharset(input, charsetName = null, baseUri = "http://example.com/", parser = Parser.htmlParser())

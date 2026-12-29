@@ -6,7 +6,6 @@ pluginManagement {
         maven("https://packages.jetbrains.team/maven/p/amper/amper")
         maven("https://www.jetbrains.com/intellij-repository/releases")
         maven("https://packages.jetbrains.team/maven/p/ij/intellij-dependencies")
-        maven("https://maven.pkg.jetbrains.space/kotlin/p/kotlin/dev")
     }
 }
 
@@ -27,7 +26,6 @@ include("ksoup-io")
 include("ksoup-io-fake") //just for test module
 include("ksoup-kotlinx")
 include("ksoup-network")
-include("ksoup-network-ktor2")
 include("ksoup-okio")
 include("ksoup-test")
 include("ksoup-network-test")

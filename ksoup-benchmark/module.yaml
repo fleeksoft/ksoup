@@ -17,6 +17,7 @@ dependencies:
 
 dependencies@jvm:
   - $libs.jsoup
+  - $libs.jspecify: compile-only
 
 settings:
   kotlin:

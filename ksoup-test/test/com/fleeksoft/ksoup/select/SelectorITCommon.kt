@@ -1,7 +1,7 @@
 package com.fleeksoft.ksoup.select
 
+import co.touchlab.stately.concurrency.AtomicInt
 import com.fleeksoft.ksoup.Ksoup
-import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
@@ -18,7 +18,7 @@ class SelectorITCommon {
 
         val numCoroutines = 20
         val numLoops = 5
-        val exceptionCount = atomic(0)
+        val exceptionCount = AtomicInt(0)
 
         // a handler that catches any uncaught exception in a coroutine
         val handler = CoroutineExceptionHandler { _, throwable ->
@@ -42,6 +42,6 @@ class SelectorITCommon {
         }
 
         // after all coroutines finish, ensure no exceptions were caught
-        assertEquals(0, exceptionCount.value, "There were coroutine exceptions")
+        assertEquals(0, exceptionCount.get(), "There were coroutine exceptions")
     }
 }

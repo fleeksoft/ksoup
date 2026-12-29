@@ -1,10 +1,9 @@
 package com.fleeksoft.ksoup.parser
 
+import co.touchlab.stately.concurrency.AtomicInt
 import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.nodes.TagSet
-import kotlinx.atomicfu.AtomicInt
-import kotlinx.atomicfu.atomic
 import kotlin.test.*
 
 
@@ -210,11 +209,11 @@ class TagSetTest {
         val source: TagSet = TagSet.Html()
         val copy = TagSet(source)
 
-        val sourceAdds: AtomicInt = atomic(0)
+        val sourceAdds = AtomicInt(0)
         source.onNewTag { tag: Tag -> sourceAdds.incrementAndGet() }
 
         assertNotNull(copy.get("div", Parser.NamespaceHtml))
-        assertEquals(0, sourceAdds.value)
+        assertEquals(0, sourceAdds.get())
     }
 
     companion object {

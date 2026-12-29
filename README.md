@@ -2,7 +2,7 @@
 
 **Ksoup** is a Kotlin Multiplatform library for working with real-world HTML and XML. It's a port of the renowned Java library, **jsoup**, and offers an easy-to-use API for URL fetching, data parsing, extraction, and manipulation using DOM and CSS selectors.
 
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.3.10-blue.svg?style=flat&logo=kotlin)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-blue.svg?style=flat&logo=kotlin)](https://kotlinlang.org)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE.md)
 [![Maven Central](https://img.shields.io/maven-central/v/com.fleeksoft.ksoup/ksoup.svg)](https://central.sonatype.com/artifact/com.fleeksoft.ksoup/ksoup)
 
@@ -15,15 +15,6 @@
 ![badge-windows](http://img.shields.io/badge/platform-windows-4D76CD.svg?style=flat)
 ![badge-js](https://img.shields.io/badge/platform-js-F8DB5D.svg?style=flat)
 ![badge-wasm](https://img.shields.io/badge/platform-wasm-F8DB5D.svg?style=flat)
-
-## 🚨 Deprecation Notice
-
-> The following extension libraries are **deprecated** and will be removed in a future release:
-> - `ksoup-network-ktor2` (Network extension)
->
-> **Recommendation:** 
-> - For I/O capabilities: Use `ksoup-kotlinx` extension
-> - For network capabilities: Use `ksoup-network` extension (based on Ktor 3)
 
 Ksoup implements the [WHATWG HTML5](https://html.spec.whatwg.org/multipage/) specification, parsing HTML to the same DOM as modern browsers do, but with support for Android, JVM, and native platforms.
 
@@ -41,7 +32,7 @@ Ksoup is adept at handling all varieties of HTML found in the wild.
 Ksoup follows a modular architecture:
 - **Core Library (`com.fleeksoft.ksoup:ksoup`)**: The main library that provides HTML/XML parsing from strings
 - **Optional I/O Extensions**: Add capabilities for parsing from files and other sources
-- **Optional Network Extensions**: Add capabilities for fetching and parsing from URLs
+- **Optional Network Extension**: Fetch and parse HTML/XML from URLs with [Ktor 3](https://github.com/ktorio/ktor)
 
 ### Installation
 Include the dependencies in your `commonMain`. Latest version [![Maven Central](https://img.shields.io/maven-central/v/com.fleeksoft.ksoup/ksoup.svg)](https://central.sonatype.com/artifact/com.fleeksoft.ksoup/ksoup)
@@ -72,24 +63,13 @@ Choose one of the following I/O libraries:
    implementation("com.fleeksoft.ksoup:ksoup-okio:<version>")
    ```
 
-### 3. Network Extensions (Optional)
-**Add one of these extensions only if you need to fetch and parse HTML/XML directly from URLs.**
+### 3. Network Extension (Optional)
+Add `ksoup-network` to fetch and parse HTML/XML directly from URLs using Ktor 3.
 
-Choose one of the following network libraries:
-
-1. **[Ktor 3](https://github.com/ktorio/ktor) (Recommended)**
-   ```kotlin
-   // Optional: Add this if you need to fetch HTML/XML from URLs
-   // Provides Ksoup.parseGetRequest, Ksoup.parseSubmitRequest, Ksoup.parsePostRequest
-   implementation("com.fleeksoft.ksoup:ksoup-network:<version>")
-   ```
-
-2. ~~**[Ktor 2](https://github.com/ktorio/ktor)**~~ **(DEPRECATED: Use Ktor 3 instead)**
-   ```kotlin
-   // Deprecated: Not recommended for new projects
-   // Provides Ksoup.parseGetRequest, Ksoup.parseSubmitRequest, Ksoup.parsePostRequest
-   implementation("com.fleeksoft.ksoup:ksoup-network-ktor2:<version>")
-   ```
+```kotlin
+// Provides Ksoup.parseGetRequest, Ksoup.parseSubmitRequest and Ksoup.parsePostRequest
+implementation("com.fleeksoft.ksoup:ksoup-network:<version>")
+```
 
 #### Ksoup supports [Charsets](https://github.com/fleeksoft/fleeksoft-io/blob/main/CharsetsReadme.md)
 - Standard charsets are already supported by **Ksoup IO**, but for extended charsets, please add `com.fleeksoft.charset:charset-ext`, For more details, visit the [Charsets Documentation](https://github.com/fleeksoft/fleeksoft-io/blob/main/CharsetsReadme.md)

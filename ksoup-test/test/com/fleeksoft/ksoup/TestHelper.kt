@@ -1,69 +1,37 @@
 package com.fleeksoft.ksoup
 
 import com.fleeksoft.io.InputStream
-import com.fleeksoft.io.inputStream
 import com.fleeksoft.io.kotlinx.asInputStream
 import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.parser.Parser
-import korlibs.io.compression.deflate.GZIP
-import korlibs.io.compression.uncompress
-import korlibs.io.file.std.uniVfs
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
-import kotlinx.io.readByteArray
 
 object TestHelper {
 
-    suspend fun readGzipResource(resource: String): InputStream {
-        return readGzipFile(resource)
+    private fun isGzip(resource: String) = resource.endsWith(".gz") || resource.endsWith(".z")
+
+    fun readGzipResource(resource: String): InputStream {
+        return readFile("${BuildConfig.UNPACKED_RESOURCES}/$resource")
     }
 
-    suspend fun readResource(resource: String): InputStream {
-        if (resource.endsWith(".gz") || resource.endsWith(".z")) {
-            return readGzipResource(resource)
-        }
-        return readFile(resource)
+    fun readResource(resource: String): InputStream {
+        return if (isGzip(resource)) readGzipResource(resource) else readFile(getResourceAbsolutePath(resource))
     }
 
-    fun getResourceAbsolutePath(resourceName: String, absForWindows: Boolean = true): String {
+    fun getResourceAbsolutePath(resourceName: String): String {
         return "${BuildConfig.PROJECT_ROOT}/ksoup-test/testResources/$resourceName"
     }
 
-    suspend fun readResourceAsString(resourceName: String): String {
-        val bytes: ByteArray = if (resourceName.endsWith(".gz")) {
-            readGzipFile(resourceName).readAllBytes()
-        } else {
-            readFile(resourceName).readAllBytes()
-        }
-        return bytes.decodeToString()
+    fun readResourceAsString(resourceName: String): String {
+        return readResource(resourceName).use { it.readAllBytes().decodeToString() }
     }
 
-    suspend fun resourceFilePathToStream(resource: String): InputStream {
-        return if (resource.endsWith(".gz") || resource.endsWith(".z")) {
-            readGzipFile(resource)
-        } else {
-            readFile(resource)
-        }
-    }
+    fun resourceFilePathToStream(resource: String): InputStream = readResource(resource)
 
-    private suspend fun readFile(resource: String): InputStream {
-        val abs = getResourceAbsolutePath(resource, absForWindows = false)
-        return if (abs.startsWith("https://", ignoreCase = true)) {
-            abs.uniVfs.readAll().inputStream()
-        } else {
-            SystemFileSystem.source(Path(abs)).buffered().asInputStream()
-        }
-    }
-
-    private suspend fun readGzipFile(resource: String): InputStream {
-        val abs = getResourceAbsolutePath(resource, absForWindows = false)
-        val bytes = if (abs.startsWith("https://", ignoreCase = true)) {
-            abs.uniVfs.readAll()
-        } else {
-            SystemFileSystem.source(Path(abs)).buffered().readByteArray()
-        }
-        return bytes.uncompress(GZIP).inputStream()
+    private fun readFile(path: String): InputStream {
+        return SystemFileSystem.source(Path(path)).buffered().asInputStream()
     }
 
     suspend fun parseResource(
@@ -72,9 +40,7 @@ object TestHelper {
         charsetName: String? = null,
         parser: Parser = Parser.htmlParser()
     ): Document {
-        return if (!canReadResourceFile() || (!isGzipSupported() &&
-                    (resourceName.endsWith(".gz") || resourceName.endsWith(".z")))
-        ) {
+        return if (!canReadResourceFile() || isGzip(resourceName)) {
             val input = readResource(resourceName)
             Ksoup.parseInput(input = input, baseUri = baseUri, charsetName = charsetName, parser = parser)
         } else {
@@ -83,10 +49,8 @@ object TestHelper {
         }
     }
 
-    fun isGzipSupported(): Boolean = false
     fun isShiftJsSupported(): Boolean = Platform.isJvmOrAndroid()
 
-    //    fun isUtf16Supported(): Boolean = !(((BuildConfig.isKotlinx || BuildConfig.isOkio || BuildConfig.isKtor2) && Platform.isJsOrWasm()))
     fun isUtf16Supported(): Boolean = true
 
     //    fun isUtf32Supported(): Boolean = !(Platform.isJsOrWasm() || Platform.isWindows() || Platform.isLinux())
