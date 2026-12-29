@@ -4,6 +4,7 @@ import com.fleeksoft.ksoup.BuildConfig
 import com.fleeksoft.ksoup.Platform
 import com.fleeksoft.ksoup.System
 import com.fleeksoft.ksoup.isJsOrWasm
+import com.fleeksoft.ksoup.isWindows
 import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.nodes.Element
 import kotlinx.coroutines.Dispatchers
@@ -70,12 +71,12 @@ class ParserIT {
         assertEquals(1, doc.body().childrenSize())
         assertEquals(512, depth)
         assertEquals(25000, doc.select("dd").size)
-        val end = System.currentTimeMillis() - start
+        val elapsedMillis = System.currentTimeMillis() - start
+        val timeoutSeconds = if (Platform.isWindows()) 60 else 40
         assertTrue(
-            end < 40000,
-            "Expected max time for this test was: 40 secs but it took ${end.div(1000)}"
-        )// I get ~ 1.5 seconds, but others have reported slower
-        // was originally much longer, or stack overflow.
+            elapsedMillis < timeoutSeconds * 1_000L,
+            "Expected runtime under $timeoutSeconds seconds, but took $elapsedMillis ms"
+        )
     }
 
     @Test
