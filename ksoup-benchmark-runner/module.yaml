@@ -1,5 +1,8 @@
 product: jvm/app
 
+repositories:
+  - url: mavenLocal
+
 dependencies:
   - //ksoup-benchmark
   - $libs.jmh.core

@@ -43,7 +43,10 @@ ruby scripts/verify-maven-local.rb
 The build compiles the modules in [project.yaml](project.yaml). Run the tests separately.
 `./runTests.sh` runs the parser suite with core, kotlinx-io and Okio, plus the network
 suite, on the JVM, Android (debug and release unit tests), JS, Wasm/JS and the host
-native platform. Both web suites run under Node so they can read the fixture files.
+native platform. It also runs the three parser suites on Wasm/WASI. Ktor's client
+and mock engine do not publish WASI variants. Node runs all three JavaScript and
+WebAssembly targets. The WASI runner preopens the test resources and the directory
+of unpacked fixtures for each suite.
 For simulator tests, install the corresponding simulator runtime in Xcode.
 The tvOS runner uses `jq` to select an available Apple TV simulator. It reuses
 a running simulator or boots one and shuts it down when the tests finish.
@@ -55,6 +58,7 @@ the large-document timing checks independent.
 
 ```sh
 ./runTests.sh all jvm
+./runTests.sh all wasmWasi
 ./runTests.sh kotlinx js wasmJs
 ./runTests.sh okio macosArm64 iosSimulatorArm64
 ./runTests.sh all tvosSimulatorArm64

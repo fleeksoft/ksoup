@@ -4,20 +4,15 @@ cd "$(dirname "$0")"
 build_dir=${KSOUP_BUILD_DIR:-"$PWD/build"}
 
 case ${1:-all} in
-  all)     modules=(ksoup-test ksoup-test-kotlinx ksoup-test-okio ksoup-network-test) ;;
-  core)    modules=(ksoup-test) ;;
-  kotlinx) modules=(ksoup-test-kotlinx ksoup-network-test) ;;
-  okio)    modules=(ksoup-test-okio) ;;
+  all)     requested=(ksoup-test ksoup-test-kotlinx ksoup-test-okio ksoup-network-test) ;;
+  core)    requested=(ksoup-test) ;;
+  kotlinx) requested=(ksoup-test-kotlinx ksoup-network-test) ;;
+  okio)    requested=(ksoup-test-okio) ;;
   *) echo "Usage: $0 [all|core|kotlinx|okio] [platform ...]" >&2; exit 2 ;;
 esac
 if (( $# )); then shift; fi
-filter=(--build-dir "$build_dir")
-for module in "${modules[@]}"; do
-  filter+=(-m "$module")
-done
-
 if (( $# == 0 )); then
-  set -- jvm android androidRelease js wasmJs
+  set -- jvm android androidRelease js wasmJs wasmWasi
   case "$(uname -sm)" in
     "Darwin arm64") set -- "$@" macosArm64 ;;
     "Darwin x86_64") set -- "$@" macosX64 ;;
@@ -37,15 +32,27 @@ for target in "$@"; do
     wasmJsNodeTest) target=wasmJs ;;
     *Test) target=${target%Test} ;;
   esac
+  modules=()
+  filter=(--build-dir "$build_dir")
+  for module in "${requested[@]}"; do
+    # Ktor's client and mock engine do not publish WASI variants.
+    if [[ $target == wasmWasi && $module == ksoup-network-test ]]; then continue; fi
+    modules+=("$module")
+    filter+=(-m "$module")
+  done
   echo "Testing ${modules[*]} on $target"
   case "$target" in
-    js|wasmJs)
+    js|wasmJs|wasmWasi)
       variant=debug
       if [[ $target == js ]]; then variant=release; fi
       ./kotlin build "${filter[@]}" --platform "$target" --variant "$variant"
       for module in "${modules[@]}"; do
         echo "Running $module on $target"
-        node scripts/test-node.mjs "$target" "$module" "$build_dir"
+        if [[ $target == wasmWasi ]]; then
+          node --stack-size=4096 scripts/test-wasi.mjs "$module" "$build_dir"
+        else
+          node scripts/test-node.mjs "$target" "$module" "$build_dir"
+        fi
       done
       ;;
     tvosSimulatorArm64)

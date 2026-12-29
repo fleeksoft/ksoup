@@ -1,3 +1,8 @@
+repositories:
+  - url: mavenLocal
+    resolve: true
+    publish: true
+
 settings:
   kotlin:
     # Kotlin 2.5 drops macosX64 and tvosX64.

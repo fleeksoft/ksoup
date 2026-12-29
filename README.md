@@ -34,6 +34,12 @@ Ksoup follows a modular architecture:
 - **Optional I/O Extensions**: Add capabilities for parsing from files and other sources
 - **Optional Network Extension**: Fetch and parse HTML/XML from URLs with [Ktor 3](https://github.com/ktorio/ktor)
 
+### Wasm/WASI
+
+The `wasmWasi` target supports `ksoup`, `ksoup-io`, `ksoup-kotlinx`, and `ksoup-okio`.
+For `parseFile`, preopen the input directory in your WASI runtime and use the path
+visible to the guest. The Ktor-based `ksoup-network` module is unavailable on WASI.
+
 ### Installation
 Include the dependencies in your `commonMain`. Latest version [![Maven Central](https://img.shields.io/maven-central/v/com.fleeksoft.ksoup/ksoup.svg)](https://central.sonatype.com/artifact/com.fleeksoft.ksoup/ksoup)
 

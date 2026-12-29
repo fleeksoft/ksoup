@@ -33,12 +33,13 @@ jobs:
           - { platform: tvosSimulatorArm64, os: macos-latest }
           - { platform: js, os: ubuntu-latest }
           - { platform: wasmJs, os: ubuntu-latest }
+          - { platform: wasmWasi, os: ubuntu-latest }
     runs-on: ${{ matrix.os }}
     name: Test ${{ matrix.platform }} on ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
-        if: matrix.platform == 'js' || matrix.platform == 'wasmJs'
+        if: matrix.platform == 'js' || matrix.platform == 'wasmJs' || matrix.platform == 'wasmWasi'
         with:
           node-version: 26
       - name: Run all test modules

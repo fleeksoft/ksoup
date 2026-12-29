@@ -1,10 +1,5 @@
 apply: [//common.module-template.yaml]
 
-repositories:
-  - url: mavenLocal
-    resolve: false
-    publish: true
-
 settings:
   publishing:
     enabled: true
