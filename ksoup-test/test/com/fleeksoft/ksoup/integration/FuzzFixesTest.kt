@@ -6,10 +6,9 @@ import com.fleeksoft.ksoup.TestHelper
 import com.fleeksoft.ksoup.integration.FuzzFixesIT.Companion.fuzzTestFiles
 import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.nodes.Element
-import com.fleeksoft.ksoup.parameterizedTestSuspend
+import com.fleeksoft.ksoup.parameterizedTest
 import com.fleeksoft.ksoup.parseInput
 import com.fleeksoft.ksoup.parser.Parser
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertNotNull
 
@@ -38,37 +37,27 @@ class FuzzFixesTest {
         Parser.htmlParser().parseFragmentInput("<frameset>>l\u0000<\u0000<ditl>\u0000< \\", Element("colgroup"), "")
     }
 
+    // Parsing is synchronous and the full corpus can exceed runTest's one-minute timeout on simulators.
     @Test
-    fun testHtmlParse() = runTest {
-        parameterizedTestSuspend(fuzzTestFiles) { fuzzFile ->
-            val input = TestHelper.readResourceAsString(fuzzFile).byteInputStream()
-            var doc: Document = Ksoup.parseInput(input, charsetName = "UTF-8", baseUri = "https://example.com/")
-            assertNotNull(doc)
-            doc = Ksoup.parseInput(
-                input,
-                charsetName = "UTF-8",
-                baseUri = ""
-            ) // no base href attr; so same as a parse(string), which can have subtly different semantics
-            assertNotNull(doc)
-        }
+    fun testHtmlParse() = parseFuzzFiles { Parser.htmlParser() }
+
+    @Test
+    fun testHtmlFragmentParse() = parameterizedTest(fuzzTestFiles) { fuzzFile ->
+        val html = TestHelper.readResourceAsString(fuzzFile)
+        assertNotNull(Ksoup.parseBodyFragment(html))
     }
 
     @Test
-    fun testHtmlFragmentParse() = runTest {
-        parameterizedTestSuspend(fuzzTestFiles) { fuzzFile ->
-            val html = TestHelper.readResourceAsString(fuzzFile)
-            val doc: Document = Ksoup.parseBodyFragment(html)
-            assertNotNull(doc)
-        }
-    }
+    fun testXmlParse() = parseFuzzFiles { Parser.xmlParser() }
 
-    @Test
-    fun testXmlParse() = runTest {
-        parameterizedTestSuspend(fuzzTestFiles) { fuzzFile ->
-            val input = TestHelper.readResourceAsString(fuzzFile).byteInputStream()
-            var doc: Document = Ksoup.parseInput(input, charsetName = "UTF-8", baseUri = "https://example.com/", parser = Parser.xmlParser())
-            assertNotNull(doc)
-            doc = Ksoup.parseInput(input, charsetName = "UTF-8", baseUri = "", parser = Parser.xmlParser()) // no base href attr
+    private fun parseFuzzFiles(newParser: () -> Parser) {
+        parameterizedTest(fuzzTestFiles) { fuzzFile ->
+            val content = TestHelper.readResourceAsString(fuzzFile)
+            for (baseUri in listOf("https://example.com/", "")) {
+                // parseInput closes the stream, so each base URI needs a fresh one.
+                val doc = Ksoup.parseInput(content.byteInputStream(), baseUri = baseUri, charsetName = "UTF-8", parser = newParser())
+                assertNotNull(doc)
+            }
         }
     }
 }
