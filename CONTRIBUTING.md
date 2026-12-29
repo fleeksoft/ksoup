@@ -45,6 +45,8 @@ The build compiles the modules in [project.yaml](project.yaml). Run the tests se
 suite, on the JVM, Android (debug and release unit tests), JS, Wasm/JS and the host
 native platform. Both web suites run under Node so they can read the fixture files.
 For simulator tests, install the corresponding simulator runtime in Xcode.
+The tvOS runner uses `jq` to select an available Apple TV simulator. It reuses
+a running simulator or boots one and shuts it down when the tests finish.
 
 Use `--include-classes '*'` when invoking the JVM or Android test runner directly.
 The default JUnit name filter misses integration tests and platform-specific classes.
@@ -55,6 +57,7 @@ the large-document timing checks independent.
 ./runTests.sh all jvm
 ./runTests.sh kotlinx js wasmJs
 ./runTests.sh okio macosArm64 iosSimulatorArm64
+./runTests.sh all tvosSimulatorArm64
 ./kotlin test -m ksoup-network-test -p jvm --include-classes '*'
 ./kotlin run -m ksoup-benchmark-runner -- -l
 ```

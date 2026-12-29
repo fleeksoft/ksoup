@@ -48,6 +48,11 @@ for target in "$@"; do
         node scripts/test-node.mjs "$target" "$module" "$build_dir"
       done
       ;;
+    tvosSimulatorArm64)
+      # Toolchain 0.15's test command launches tvOS binaries directly on macOS.
+      ./kotlin build "${filter[@]}" --platform "$target" --variant debug
+      bash scripts/test-tvos.sh "$build_dir" "${modules[@]}"
+      ;;
     androidRelease)
       ./kotlin test "${filter[@]}" --platform android --variant release --include-classes '*' ;;
     jvm|android)
