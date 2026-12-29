@@ -5,7 +5,6 @@ kotlinx-io = "0.9.3"
 okio = "3.19.0"
 kotlinx-benchmark = "0.6.0"
 jmh = "1.37"
-stately = "2.1.0"
 jsoup = "1.24.1" # for testing only
 jspecify = "1.0.1"
 fleeksoft-io = "0.0.8"
@@ -23,8 +22,6 @@ ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "kto
 ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }
 ktor-client-win = { module = "io.ktor:ktor-client-winhttp", version.ref = "ktor" }
 kotlinx-io = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinx-io" }
-stately-concurrency = { module = "co.touchlab:stately-concurrency", version.ref = "stately" }
-stately-concurrent-collections = { module = "co.touchlab:stately-concurrent-collections", version.ref = "stately" }
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }

@@ -3340,6 +3340,26 @@ Three
     }
 
     @Test
+    fun childCacheAllowsReentrantReads() {
+        val parent = object : Element("div") {
+            var onAttributes: (() -> Unit)? = null
+
+            override fun attributes(): Attributes {
+                val callback = onAttributes
+                onAttributes = null
+                callback?.invoke()
+                return super.attributes()
+            }
+        }
+        val child = parent.appendElement("p")
+        var nested: Element? = null
+        // Populating the cache calls attributes() while the element lock is held.
+        parent.onAttributes = { nested = parent.children().single() }
+        assertSame(child, parent.children().single())
+        assertSame(child, nested)
+    }
+
+    @Test
     fun testChildThrowsIndexOutOfBoundsWhenCachedChildrenIsNull() {
         val el: Element = Ksoup.parse("<div><p>One</p></div>").expectFirst("div")
         assertNull(el.cachedChildren())

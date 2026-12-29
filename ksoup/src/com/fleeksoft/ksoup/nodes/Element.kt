@@ -8,8 +8,6 @@
 
 package com.fleeksoft.ksoup.nodes
 
-import co.touchlab.stately.concurrency.Synchronizable
-import co.touchlab.stately.concurrency.synchronize
 import com.fleeksoft.ksoup.KmpJsExport
 import com.fleeksoft.ksoup.exception.PatternSyntaxException
 import com.fleeksoft.ksoup.helper.Validate
@@ -18,6 +16,7 @@ import com.fleeksoft.ksoup.internal.Normalizer
 import com.fleeksoft.ksoup.internal.Normalizer.normalize
 import com.fleeksoft.ksoup.internal.QuietAppendable
 import com.fleeksoft.ksoup.internal.StringUtil
+import com.fleeksoft.ksoup.internal.SyncLock
 import com.fleeksoft.ksoup.internal.WeakReference
 import com.fleeksoft.ksoup.nodes.NodeUtils.outputSettings
 import com.fleeksoft.ksoup.nodes.NodeUtils.parser
@@ -47,7 +46,7 @@ import kotlin.reflect.KClass
 
 @KmpJsExport
 public open class Element : Node, Iterable<Element> {
-    private val lock = Synchronizable()
+    private val lock = SyncLock()
 
     @JsName("_tag")
     var tag: Tag
@@ -402,7 +401,7 @@ public open class Element : Node, Iterable<Element> {
         if (childNodeSize() == 0) return EmptyChildren // short circuit creating empty
 
         // set atomically, so works in multi-thread. Calling methods look like reads, so should be thread-safe
-        return lock.synchronize {
+        return lock.withLock {
             var children: List<Element>? = cachedChildren()
             if (children == null) {
                 children = filterNodes<Element>(Element::class)

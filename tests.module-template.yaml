@@ -4,8 +4,6 @@ test-dependencies:
   - $libs.fleeksoft.io.kotlinx
   - $libs.kotlinx.io
   - $libs.kotlinx.coroutines.test
-  - $libs.stately.concurrency
-  - $libs.stately.concurrent.collections
 
 test-dependencies@jvmAndAndroid:
   - $libs.jsoup

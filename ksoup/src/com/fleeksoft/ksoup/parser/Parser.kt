@@ -8,12 +8,11 @@
 
 package com.fleeksoft.ksoup.parser
 
-import co.touchlab.stately.concurrency.Synchronizable
-import co.touchlab.stately.concurrency.synchronize
 import com.fleeksoft.io.Reader
 import com.fleeksoft.io.StringReader
 import com.fleeksoft.ksoup.KmpJsExport
 import com.fleeksoft.ksoup.helper.Validate
+import com.fleeksoft.ksoup.internal.SyncLock
 import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.nodes.Element
 import com.fleeksoft.ksoup.nodes.Node
@@ -36,7 +35,7 @@ public class Parser : KCloneable<Parser> {
 
     @JsName("_tagSet")
     private var tagSet: TagSet? = null
-    private val lock = Synchronizable()
+    private val lock = SyncLock()
     private var maxDepthValue: Int
 
     /**
@@ -86,7 +85,7 @@ public class Parser : KCloneable<Parser> {
 
     @JsName("parseReaderInput")
     public fun parseInput(reader: Reader, baseUri: String): Document {
-        return lock.synchronize { treeBuilder.parse(reader, baseUri, this) }
+        return lock.withLock { treeBuilder.parse(reader, baseUri, this) }
     }
 
     public fun parseFragmentInput(fragment: String, context: Element?, baseUri: String): List<Node> {
@@ -96,7 +95,7 @@ public class Parser : KCloneable<Parser> {
 
     @JsName("parseReaderFragmentInput")
     fun parseFragmentInput(fragment: Reader, context: Element?, baseUri: String): List<Node> {
-        return lock.synchronize { treeBuilder.parseFragment(fragment, context, baseUri, this) }
+        return lock.withLock { treeBuilder.parseFragment(fragment, context, baseUri, this) }
     }
 
     /**

@@ -1,18 +1,15 @@
 package com.fleeksoft.ksoup.ported
 
-import co.touchlab.stately.concurrency.ThreadLocalRef
-import co.touchlab.stately.concurrency.value
+import com.fleeksoft.ksoup.internal.LocalSlot
 
 class ThreadLocal<T>(val defaultValue: () -> T) {
-    private val threadLocalRef = ThreadLocalRef<T>()
-
+    private val slot = LocalSlot<T>()
 
     fun get(): T {
-        return threadLocalRef.get() ?: defaultValue().also { threadLocalRef.value = it }
+        return slot.value ?: defaultValue().also { slot.value = it }
     }
 
     fun setValue(value: T) {
-        threadLocalRef.value = value
+        slot.value = value
     }
-
 }

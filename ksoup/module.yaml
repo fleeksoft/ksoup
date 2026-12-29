@@ -12,7 +12,6 @@ aliases:
 dependencies:
   - $libs.fleeksoft.io.core: exported
   - $libs.fleeksoft.charset: exported
-  - $libs.stately.concurrency
 
 settings:
   android:
