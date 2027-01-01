@@ -170,6 +170,16 @@ class StringUtilTest {
     }
 
     @Test
+    fun testTrimSurroundingAsciiSpacesInUrls() {
+        val base = "https://example.com/docs/index.html"
+        assertEquals("https://other.example/path", StringUtil.resolve(base, " https://other.example/path "))
+        assertEquals("https://example.com/docs/a b", StringUtil.resolve(" $base ", " a b "))
+        assertEquals("$base?time=12:30", StringUtil.resolve(base, "\t ?time=12:30 \n"))
+        assertEquals(base, StringUtil.resolve(base, "   "))
+        assertEquals("https://example.com/docs/\u00a0item\u00a0", StringUtil.resolve(base, "\u00a0item\u00a0"))
+    }
+
+    @Test
     fun stripsControlCharsFromUrls() {
         assertEquals("foo:bar", StringUtil.resolve("\nhttps://\texample.com/", "\r\nfo\to:ba\br"))
     }

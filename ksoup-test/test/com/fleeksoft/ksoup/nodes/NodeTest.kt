@@ -58,6 +58,15 @@ class NodeTest {
     }
 
     @Test
+    fun testResolvePaddedAbsoluteHref() {
+        val href = " https://other.example/path "
+        val doc = Ksoup.parse("<a href='$href'>Link</a>", "https://example.com/docs/index.html")
+        val link = doc.select("a").first()!!
+        assertEquals("https://other.example/path", link.attr("abs:href"))
+        assertEquals(href, link.attr("href"))
+    }
+
+    @Test
     fun handlesAbsOnImage() {
         val doc = Ksoup.parse("<p><img src=\"/rez/osi_logo.png\" /></p>", "https://ksoup.org/")
         val img = doc.select("img").first()

@@ -233,16 +233,13 @@ public object StringUtil {
      * @return an absolute URL if one was able to be generated, or the empty string if not
      */
     public fun resolve(baseUrl: String, relUrl: String): String {
-        // if access url is relative protocol then copy it
-        val cleanedBaseUrl = stripControlChars(baseUrl)
-        val cleanedRelUrl = stripControlChars(relUrl)
-        return URLUtil.resolve(base = cleanedBaseUrl, relative = cleanedRelUrl)
+        return URLUtil.resolve(base = cleanUrl(baseUrl), relative = cleanUrl(relUrl))
     }
 
     private val controlChars: Regex = Regex("[\\x00-\\x1f]*") // matches ascii 0 - 31, to strip from url
 
-    private fun stripControlChars(input: String): String {
-        return input.replace(controlChars, "")
+    private fun cleanUrl(input: String): String {
+        return input.replace(controlChars, "").trim(' ')
     }
 
     private const val InitBuilderSize: Int = 1024
