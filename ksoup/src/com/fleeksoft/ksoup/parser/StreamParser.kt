@@ -162,8 +162,7 @@ class StreamParser(private val parser: Parser) {
 
 
     fun use(receiver: (StreamParser) -> Unit) {
-        receiver(this)
-        close()
+        AutoCloseable(::close).use { receiver(this) }
     }
 
     /**

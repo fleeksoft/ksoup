@@ -8,10 +8,22 @@ apply: [//publishing.module-template.yaml]
 
 aliases:
   - jvmAndAndroid: [jvm, android]
+  - jsAndWasm: [js, wasmJs, wasmWasi]
 
 dependencies:
   - //ksoup: exported
   - $libs.fleeksoft.io: exported
+
+dependencies@jsAndWasm:
+  - $libs.fleeksoft.io.kotlinx
+  - $libs.kotlinx.io
+
+dependencies@web:
+  - $libs.kflate
+
+dependencies@wasmWasi:
+  # KFlate does not publish a WASI target.
+  - $libs.kompress.gzip
 
 settings:
   android:

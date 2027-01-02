@@ -10,6 +10,44 @@ import kotlin.test.*
 class AttributesTest {
 
     @Test
+    fun equalAttributesWorkAsHashKeys() {
+        val first = Attributes().put("id", "a").add("checked", null).put("class", "button")
+        val second = Attributes().put("class", "button").add("checked", null).put("id", "a")
+        first.userData("key", "value")
+        second.userData("key", "value")
+        assertEquals(first, second)
+        assertEquals(first.hashCode(), second.hashCode())
+        assertTrue(second in hashSetOf(first))
+        assertEquals("hit", hashMapOf(first to "hit")[second.clone()])
+    }
+
+    @Test
+    fun duplicateAttributesMatchEachEntryOnce() {
+        val first = Attributes().add("a", "1").add("a", "2")
+        val reversed = Attributes().add("a", "2").add("a", "1")
+        val repeated = Attributes().add("a", "1").add("a", "1")
+        assertEquals(first, reversed)
+        assertTrue(reversed in hashSetOf(first))
+        assertNotEquals(repeated, first)
+        assertNotEquals(first, repeated)
+    }
+
+    @Test
+    fun cloningPreservesExistingUserDataReferences() {
+        val original = Attributes()
+        val data = original.userData()
+        data["key"] = "initial"
+        val copy = original.clone()
+        assertSame(data, original.userData())
+        assertNotSame(data, copy.userData())
+        data["key"] = "updated"
+        assertEquals("updated", original.userData("key"))
+        assertEquals("initial", copy.userData("key"))
+        copy.userData("other", "only on copy")
+        assertNull(original.userData("other"))
+    }
+
+    @Test
     fun html() {
         val a = Attributes()
         a.put("Tot", "a&p")

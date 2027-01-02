@@ -273,38 +273,27 @@ public class QueryParser private constructor(query: String) : AutoCloseable {
     }
 
     private fun cssNthChild(last: Boolean, ofType: Boolean): Evaluator {
-        // normalize & consumeParens() are assumed to be available in this context
         val arg = normalize(consumeParens())
-        val (step, offset) = when {
-            arg.equals("odd", ignoreCase = true) -> 2 to 1
-            arg.equals("even", ignoreCase = true) -> 2 to 0
+        val (step, offset) = when (arg) {
+            "odd" -> 2 to 1
+            "even" -> 2 to 0
             else -> {
-                // try the “an+b” syntax
-                NthStepOffset.matchEntire(arg)?.let { m ->
-                    val signGroup = m.groupValues[2]    // “+” or “-” or ""
-                    val digitsGroup = m.groupValues[3]    // e.g. “3” or ""
-                    val offsetGroup = m.groupValues[4]    // e.g. “+2” or “-1” or ""
-                    val step = if (digitsGroup.isNotEmpty()) {
-                        // has an explicit coefficient
-                        m.groupValues[1].replaceFirst("^\\+".toRegex(), "").toInt()
-                    } else {
-                        // just “n” or “-n”
-                        if (signGroup == "-") -1 else 1
-                    }
-                    val offset = if (offsetGroup.isNotEmpty()) {
-                        offsetGroup.replaceFirst("^\\+".toRegex(), "").toInt()
-                    } else 0
-                    step to offset
-                }
-                // or a simple integer
-                    ?: NthOffset.matchEntire(arg)?.let { m ->
-                        val off = m.value.replaceFirst("^\\+".toRegex(), "").toInt()
-                        0 to off
-                    }
-                    // or fail
-                    ?: throw Selector.SelectorParseException(
+                val match = NthStepOffset.matchEntire(arg)
+                if (match == null) {
+                    val position = arg.toIntOrNull() ?: throw Selector.SelectorParseException(
                         "Could not parse nth-index '$arg': unexpected format"
                     )
+                    0 to position
+                } else {
+                    val (coefficient, sign, digits) = match.destructured
+                    val step = when (coefficient) {
+                        "", "+" -> 1
+                        "-" -> -1
+                        else -> coefficient.toInt()
+                    }
+                    val offset = if (digits.isEmpty()) 0 else (sign + digits).toInt()
+                    step to offset
+                }
             }
         }
 
@@ -467,7 +456,6 @@ public class QueryParser private constructor(query: String) : AutoCloseable {
         }
 
         // pseudo selectors :first-child, :last-child, :nth-child, ...
-        private val NthStepOffset: Regex = Regex("(([+-])?(\\d+)?)n(\\s*([+-])?\\s*\\d+)?", RegexOption.IGNORE_CASE)
-        private val NthOffset: Regex = Regex("([+-])?(\\d+)")
+        private val NthStepOffset = Regex("""([+-]?\d*)n(?:\s*([+-])\s*(\d+))?""")
     }
 }

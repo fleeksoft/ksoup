@@ -8,10 +8,68 @@ import io.ktor.client.engine.mock.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.http.content.*
+import kotlinx.coroutines.job
 import kotlinx.coroutines.test.runTest
 import kotlin.test.*
 
 class KsoupNetworkTest {
+
+    @Test
+    fun respectsResponseCharsetForAllRequestTypes() = runTest {
+        val body = "<meta charset=utf-8><p>caf".encodeToByteArray() + 0xe9.toByte() + "</p>".encodeToByteArray()
+        val url = "https://example.org/docs/page"
+        HttpClient(MockEngine) {
+            engine {
+                addHandler {
+                    respond(body, headers = headersOf(HttpHeaders.ContentType, "text/html; charset=\"ISO-8859-1\""))
+                }
+            }
+        }.use { client ->
+            val documents = listOf(
+                Ksoup.parseGetRequest(url, httpClient = client),
+                Ksoup.parsePostRequest(url, httpClient = client),
+                Ksoup.parseSubmitRequest(url, httpClient = client),
+            )
+            assertEquals(listOf("café", "café", "café"), documents.map { it.text() })
+            assertTrue(documents.all { it.baseUri() == url })
+        }
+    }
+
+    @Test
+    fun responseCharsetAllowsBomAndUnsupportedCharsetFallback() = runTest {
+        HttpClient(MockEngine) {
+            engine {
+                addHandler { request ->
+                    val bom = request.url.encodedPath == "/bom"
+                    val body = if (bom) "\uFEFF<p>☕</p>".encodeToByteArray()
+                    else "<meta charset=ISO-8859-1><p>caf".encodeToByteArray() + 0xe9.toByte()
+                    val charset = if (bom) "ISO-8859-1" else "unknown-charset"
+                    respond(body, headers = headersOf(HttpHeaders.ContentType, "text/html; charset=$charset"))
+                }
+            }
+        }.use { client ->
+            assertEquals("☕", Ksoup.parseGetRequest("https://example.org/bom", httpClient = client).text())
+            assertEquals("café", Ksoup.parseGetRequest("https://example.org/unknown", httpClient = client).text())
+        }
+    }
+
+    @Test
+    fun keepsBorrowedClientOpenAfterRequestFailure() = runTest {
+        HttpClient(MockEngine) {
+            engine {
+                addHandler { request ->
+                    if (request.url.encodedPath == "/fail") error("request failed")
+                    respond("<p>ok</p>")
+                }
+            }
+        }.use { client ->
+            assertFailsWith<IllegalStateException> {
+                Ksoup.parsePostRequest("https://example.org/fail", httpClient = client)
+            }
+            assertTrue(client.coroutineContext.job.isActive)
+            assertEquals("ok", Ksoup.parseGetRequest("https://example.org/", httpClient = client).text())
+        }
+    }
 
     private val mockEngine = MockEngine { request ->
         val url = request.url.toString()

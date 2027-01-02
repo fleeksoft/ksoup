@@ -1,12 +1,14 @@
 package com.fleeksoft.ksoup.network
 
 import com.fleeksoft.ksoup.Ksoup
+import com.fleeksoft.ksoup.helper.DataUtil
 import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.parseInput
 import com.fleeksoft.ksoup.parser.Parser
 import io.ktor.client.*
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
+import io.ktor.http.HttpHeaders
 
 /**
  * Use to fetch and parse a HTML page.
@@ -24,18 +26,8 @@ public suspend fun Ksoup.parseGetRequest(
     parser: Parser = Parser.htmlParser(),
     httpClient: HttpClient? = null,
     httpRequestBuilder: HttpRequestBuilder.() -> Unit = {},
-): Document {
-    val client = httpClient ?: HttpClient(provideHttpClientEngine())
-    val httpResponse = NetworkHelperKtor.get(url, httpRequestBuilder = httpRequestBuilder, client = client)
-//        url can be changed after redirection
-    val finalUrl = httpResponse.request.url.toString()
-    val inputStream = httpResponse.asInputStream()
-
-    if (httpClient == null) {
-//        if user didn't passed client then close it
-        client.close()
-    }
-    return Ksoup.parseInput(input = inputStream, parser = parser, baseUri = finalUrl)
+): Document = parseResponse(httpClient, parser) { client ->
+    NetworkHelperKtor.get(url, client, httpRequestBuilder)
 }
 
 /**
@@ -55,22 +47,8 @@ public suspend fun Ksoup.parseSubmitRequest(
     parser: Parser = Parser.htmlParser(),
     httpClient: HttpClient? = null,
     httpRequestBuilder: HttpRequestBuilder.() -> Unit = {},
-): Document {
-    val client = httpClient ?: HttpClient(provideHttpClientEngine())
-    val httpResponse = NetworkHelperKtor.submitForm(
-        url = url,
-        params = params,
-        httpRequestBuilder = httpRequestBuilder,
-        client = client
-    )
-//            url can be changed after redirection
-    val finalUrl = httpResponse.request.url.toString()
-    val inputStream = httpResponse.asInputStream()
-    if (httpClient == null) {
-//        if user didn't passed client then close it
-        client.close()
-    }
-    return parseInput(input = inputStream, parser = parser, baseUri = finalUrl)
+): Document = parseResponse(httpClient, parser) { client ->
+    NetworkHelperKtor.submitForm(url, params, client, httpRequestBuilder)
 }
 
 /**
@@ -89,19 +67,26 @@ public suspend fun Ksoup.parsePostRequest(
     httpRequestBuilder: HttpRequestBuilder.() -> Unit = {},
     parser: Parser = Parser.htmlParser(),
     httpClient: HttpClient? = null,
+): Document = parseResponse(httpClient, parser) { client ->
+    NetworkHelperKtor.post(url, client, httpRequestBuilder)
+}
+
+internal suspend fun parseResponse(
+    httpClient: HttpClient?,
+    parser: Parser,
+    request: suspend (HttpClient) -> HttpResponse,
 ): Document {
     val client = httpClient ?: HttpClient(provideHttpClientEngine())
-    val httpResponse = NetworkHelperKtor.post(
-        url = url,
-        httpRequestBuilder = httpRequestBuilder,
-        client = client
-    )
-//            url can be changed after redirection
-    val finalUrl = httpResponse.request.url.toString()
-    val inputStream = httpResponse.asInputStream()
-    if (httpClient == null) {
-//        if user didn't passed client then close it
-        client.close()
+    try {
+        val response = request(client)
+        val charset = DataUtil.getCharsetFromContentType(response.headers[HttpHeaders.ContentType])
+        return Ksoup.parseInput(
+            input = response.asInputStream(),
+            baseUri = response.request.url.toString(),
+            charsetName = charset,
+            parser = parser,
+        )
+    } finally {
+        if (httpClient == null) client.close()
     }
-    return parseInput(input = inputStream, parser = parser, baseUri = finalUrl)
 }

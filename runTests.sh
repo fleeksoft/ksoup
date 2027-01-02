@@ -4,9 +4,9 @@ cd "$(dirname "$0")"
 build_dir=${KSOUP_BUILD_DIR:-"$PWD/build"}
 
 case ${1:-all} in
-  all)     requested=(ksoup-test ksoup-test-kotlinx ksoup-test-okio ksoup-network-test) ;;
+  all)     requested=(ksoup-test ksoup-test-kotlinx ksoup-test-okio ksoup-network ksoup-network-test) ;;
   core)    requested=(ksoup-test) ;;
-  kotlinx) requested=(ksoup-test-kotlinx ksoup-network-test) ;;
+  kotlinx) requested=(ksoup-test-kotlinx ksoup-network ksoup-network-test) ;;
   okio)    requested=(ksoup-test-okio) ;;
   *) echo "Usage: $0 [all|core|kotlinx|okio] [platform ...]" >&2; exit 2 ;;
 esac
@@ -36,7 +36,7 @@ for target in "$@"; do
   filter=(--build-dir "$build_dir")
   for module in "${requested[@]}"; do
     # Ktor's client and mock engine do not publish WASI variants.
-    if [[ $target == wasmWasi && $module == ksoup-network-test ]]; then continue; fi
+    if [[ $target == wasmWasi && $module == ksoup-network* ]]; then continue; fi
     modules+=("$module")
     filter+=(-m "$module")
   done

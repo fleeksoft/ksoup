@@ -519,10 +519,17 @@ public class Attributes : Iterable<Attribute>, KCloneable<Attributes> {
         if (other == null || this::class != other::class) return false
         val that = other as Attributes
         if (size != that.size) return false
-        for (i in 0 until size) {
-            val key = keys[i]!!
-            val thatI = that.indexOfKey(key)
-            if (thatI == NotFound || vals[i] != that.vals[thatI]) return false
+        var first = 0
+        while (first < size && keys[first] == that.keys[first] && vals[first] == that.vals[first]) first++
+        if (first == size) return true
+
+        // add() permits duplicate keys. Match each remaining key/value pair exactly once.
+        val matched = BooleanArray(size)
+        for (i in first until size) {
+            val index = (first until size).firstOrNull { j ->
+                !matched[j] && keys[i] == that.keys[j] && vals[i] == that.vals[j]
+            } ?: return false
+            matched[index] = true
         }
         return true
     }
@@ -532,26 +539,23 @@ public class Attributes : Iterable<Attribute>, KCloneable<Attributes> {
      * @return calculated hashcode
      */
     override fun hashCode(): Int {
-        var result = size
-        result = 31 * result + keys.hashCode()
-        result = 31 * result + vals.hashCode()
+        var result = 0
+        for (i in 0 until size) {
+            result += keys[i].hashCode() xor vals[i].hashCode()
+        }
         return result
     }
 
     override fun clone(): Attributes {
         val attributes = Attributes()
-        attributes.addAll(this)
-
         attributes.size = size
-
         attributes.keys = keys.copyOf(size)
         attributes.vals = vals.copyOf(size)
 
-
-        // make a copy of the user data map. (Contents are shallow).
+        // Keep existing references to the original map valid. Its contents remain shallow copies.
         val i = indexOfKey(SharedConstants.UserDataKey)
         if (i != NotFound) {
-            vals[i] = HashMap(vals[i] as MutableMap<String?, Any?>)
+            attributes.vals[i] = HashMap(userData())
         }
         return attributes
     }

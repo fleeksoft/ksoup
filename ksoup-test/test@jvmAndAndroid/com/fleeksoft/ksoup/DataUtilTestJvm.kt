@@ -17,6 +17,30 @@ import kotlin.test.assertTrue
 
 class DataUtilTestJvm {
 
+    @Test
+    fun parsesCompressedFilesAndPaths() = runTest {
+        for (extension in listOf("gz", "z")) {
+            val file = File(TestHelper.getResourceAbsolutePath("htmltests/gzip.html.$extension"))
+            assertEquals("Gzip test", Ksoup.parsePath(file.toPath()).title())
+            assertEquals("Gzip test", Ksoup.parseFile(file).title())
+        }
+    }
+
+    @Test
+    fun parsesUncompressedFileWithGzipExtension() = runTest {
+        val file = File.createTempFile("ksoup-plain", ".gz")
+        try {
+            file.writeText("<title>Plain HTML</title>")
+            assertEquals("Plain HTML", Ksoup.parseFile(file).title())
+            assertEquals("Plain HTML", Ksoup.parsePath(file.toPath()).title())
+            if (TestHelper.canReadResourceFile()) {
+                assertEquals("Plain HTML", Ksoup.parseFile(filePath = file.absolutePath).title())
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
     private fun inputStream(data: String): ByteArrayInputStream {
         return data.byteInputStream()
     }

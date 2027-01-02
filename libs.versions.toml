@@ -2,6 +2,8 @@
 ktor = "3.6.3"
 coroutines = "1.11.0"
 kotlinx-io = "0.9.3"
+kompress = "2.3.1"
+kflate = "1.1.0"
 okio = "3.19.0"
 kotlinx-benchmark = "0.6.0"
 jmh = "1.37"
@@ -22,6 +24,8 @@ ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "kto
 ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }
 ktor-client-win = { module = "io.ktor:ktor-client-winhttp", version.ref = "ktor" }
 kotlinx-io = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinx-io" }
+kompress-gzip = { module = "dev.karmakrafts.kompress:kompress-gzip", version.ref = "kompress" }
+kflate = { module = "com.rafambn:KFlate", version.ref = "kflate" }
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }

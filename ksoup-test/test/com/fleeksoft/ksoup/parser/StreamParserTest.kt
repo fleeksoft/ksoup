@@ -1,6 +1,7 @@
 package com.fleeksoft.ksoup.parser
 
 import com.fleeksoft.charset.Charsets
+import com.fleeksoft.io.StringReader
 import com.fleeksoft.io.reader
 import com.fleeksoft.ksoup.TestHelper
 import com.fleeksoft.ksoup.helper.DataUtil
@@ -17,6 +18,28 @@ import kotlin.test.*
  * Tests for the StreamParser.
  */
 class StreamParserTest {
+
+    @Test
+    fun useClosesReaderOnConsumerFailure() {
+        val input = object : StringReader("<p>one</p><p>two</p>") {
+            var closed = false
+            override fun close() {
+                closed = true
+                super.close()
+            }
+        }
+        val parser = StreamParser(Parser.htmlParser()).parse(input, "")
+        val failure = IllegalStateException("consumer failed")
+        val thrown = assertFailsWith<IllegalStateException> {
+            parser.use {
+                assertEquals("one", it.expectNext("p").text())
+                throw failure
+            }
+        }
+        assertSame(failure, thrown)
+        assertTrue(input.closed)
+        assertEquals("again", parser.parse("<p>again</p>", "").complete().text())
+    }
 
     @Test
     fun canStream() {

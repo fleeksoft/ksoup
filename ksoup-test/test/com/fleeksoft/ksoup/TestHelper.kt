@@ -40,8 +40,9 @@ object TestHelper {
         charsetName: String? = null,
         parser: Parser = Parser.htmlParser()
     ): Document {
-        return if (!canReadResourceFile() || isGzip(resourceName)) {
-            val input = readResource(resourceName)
+        // Exercise gzip handling in the parser. Only callers asking for fixture text need the unpacked copy.
+        return if (!canReadResourceFile()) {
+            val input = readFile(getResourceAbsolutePath(resourceName))
             Ksoup.parseInput(input = input, baseUri = baseUri, charsetName = charsetName, parser = parser)
         } else {
             val input: String = getResourceAbsolutePath(resourceName)

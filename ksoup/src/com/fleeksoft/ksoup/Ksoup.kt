@@ -4,6 +4,7 @@ package com.fleeksoft.ksoup
 
 import com.fleeksoft.io.Reader
 import com.fleeksoft.ksoup.internal.SharedConstants
+import com.fleeksoft.ksoup.internal.StringUtil
 import com.fleeksoft.ksoup.model.MetaData
 import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.nodes.Element
@@ -212,15 +213,12 @@ public object Ksoup {
         // Extract canonical URL
         val canonicalTag = selectFirst("link[rel=canonical]")?.attr("href")
 
-        // Fetch favicon
-        var faviconTag = selectFirst("link[rel~=icon]")?.attr("href")
-        if (faviconTag != null && !faviconTag.startsWith("http", ignoreCase = true) && baseUri.isNotEmpty()) {
-            faviconTag = baseUri + faviconTag
-        }
-
-        var shortcutIcon = selectFirst("link[rel~=shortcut icon]")?.attr("href")
-        if (shortcutIcon != null && !shortcutIcon.startsWith("http", ignoreCase = true) && baseUri.isNotEmpty()) {
-            shortcutIcon = baseUri + shortcutIcon
+        fun iconUrl(query: String): String? {
+            val link = selectFirst(query) ?: return null
+            val href = link.attr("href")
+            val base = link.baseUri().ifEmpty { baseUri }
+            if (href.isEmpty() || base.isEmpty()) return href
+            return StringUtil.resolve(base, href).ifEmpty { href }
         }
 
         // Create a MetaData object
@@ -241,8 +239,8 @@ public object Ksoup {
             canonical = canonicalTag,
             htmlTitle = title,
             author = author,
-            favicon = faviconTag,
-            shortcutIcon = shortcutIcon,
+            favicon = iconUrl("link[rel~=icon]"),
+            shortcutIcon = iconUrl("link[rel~=shortcut icon]"),
         )
     }
 }

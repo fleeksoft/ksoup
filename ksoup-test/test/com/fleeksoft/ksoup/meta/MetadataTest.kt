@@ -8,6 +8,32 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class MetadataTest {
+    @Test
+    fun resolvesIconsAgainstPageAndBaseElement() {
+        val icons = "<link rel=icon href='/icon.ico'><link rel='shortcut icon' href='../small.ico'>"
+        val page = "https://example.org/docs/pages/index.html?query=1#part"
+        val metadata = Ksoup.parseMetaData(icons, page)
+        assertEquals("https://example.org/icon.ico", metadata.favicon)
+        assertEquals("https://example.org/docs/small.ico", metadata.shortcutIcon)
+
+        val html = "<base href='https://cdn.example.org/static/img/'>$icons"
+        for (result in listOf(Ksoup.parseMetaData(html, page), Ksoup.parseMetaData(html.byteInputStream(), page),
+            Ksoup.parseMetaData(Ksoup.parse(html, page)))) {
+            assertEquals("https://cdn.example.org/icon.ico", result.favicon)
+            assertEquals("https://cdn.example.org/static/small.ico", result.shortcutIcon)
+        }
+    }
+
+    @Test
+    fun preservesIconsWithoutBaseAndHandlesAbsoluteReferences() {
+        val icons = "<link rel=icon href='//cdn.example.org/p.png'><link rel='shortcut icon' href='data:image/png,abc'>"
+        assertEquals("//cdn.example.org/p.png", Ksoup.parseMetaData(icons).favicon)
+        assertEquals("icons/p.png", Ksoup.parseMetaData("<link rel=icon href='icons/p.png'>").favicon)
+        val resolved = Ksoup.parseMetaData(icons, "https://example.org/a/b")
+        assertEquals("https://cdn.example.org/p.png", resolved.favicon)
+        assertEquals("data:image/png,abc", resolved.shortcutIcon)
+    }
+
     val html = """
             <html>
                 <head>

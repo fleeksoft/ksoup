@@ -11,6 +11,7 @@ import com.fleeksoft.ksoup.exception.ValidationException
 import com.fleeksoft.ksoup.internal.SimpleStreamReader
 import com.fleeksoft.ksoup.internal.StringUtil
 import com.fleeksoft.ksoup.io.internal.ControllableInputStream
+import com.fleeksoft.ksoup.io.internal.gzipInputStream
 import com.fleeksoft.ksoup.io.isCharsetSupported
 import com.fleeksoft.ksoup.nodes.Comment
 import com.fleeksoft.ksoup.nodes.Document
@@ -33,7 +34,7 @@ public object DataUtil {
     public const val boundaryLength: Int = 32
 
     /**
-     * Parses a Document from an input steam, using the provided Parser.
+     * Parses a Document from an input stream. Gzip is detected before charset sniffing.
      * @param input stream reader to parse. The stream will be closed after reading.
      * @param baseUri base URI of document, to resolve relative links against
      * @param charsetName character set of input (optional)
@@ -41,9 +42,8 @@ public object DataUtil {
      * @return Document
      */
     public fun load(input: InputStream, baseUri: String, charsetName: String? = null, parser: Parser = Parser.htmlParser()): Document {
-        // TODO: replace input with ControllableInputStream
         return parseInputStream(
-            input = ControllableInputStream.wrap(input = input, maxSize = 0),
+            input = openStream(input),
             baseUri = baseUri,
             charsetName = charsetName,
             parser = parser
@@ -52,8 +52,7 @@ public object DataUtil {
 
     /**
      * Returns a [StreamParser] that will parse the supplied file progressively.
-     * Files that are compressed with gzip (and end in `.gz` or `.z`)
-     * are supported in addition to uncompressed files.
+     * Gzip is detected by its signature regardless of the file extension.
      *
      * @param input  stream reader to parse. The stream will be closed after reading.
      * @param charset (optional) character set of input; specify `null` to attempt to autodetect from metadata.
@@ -65,21 +64,30 @@ public object DataUtil {
      * @throws com.fleeksoft.io.exception.IOException on IO error
      */
     fun streamParser(input: InputStream, baseUri: String, charset: Charset?, parser: Parser): StreamParser {
-        val charsetDoc = detectCharset(openStream(input), baseUri, charset?.name(), parser, reuseDocument = false)
-        val streamer = StreamParser(parser)
+        val stream = openStream(input)
         try {
+            val charsetDoc = detectCharset(stream, baseUri, charset?.name(), parser, reuseDocument = false)
             val reader = SimpleStreamReader(charsetDoc.input, charsetDoc.charset)
-            streamer.parse(reader, baseUri) // initializes the parse and the document, but does not step() it
-        } catch (e: IOException) {
-            streamer.close()
+            return StreamParser(parser).parse(reader, baseUri)
+        } catch (e: Throwable) {
+            stream.close()
             throw e
         }
-
-        return streamer
     }
 
     private fun openStream(stream: InputStream): ControllableInputStream {
-        return ControllableInputStream.wrap(stream, 0)
+        val input = ControllableInputStream.wrap(stream, 0)
+        try {
+            input.mark(2)
+            val compressed = input.read() == 0x1f && input.read() == 0x8b
+            input.reset()
+            if (!compressed) return input
+            // Charset detection must be able to rewind the decompressed bytes.
+            return ControllableInputStream.wrap(gzipInputStream(input), 0)
+        } catch (e: Throwable) {
+            input.close()
+            throw e
+        }
     }
 
     fun parseInputStream(input: ControllableInputStream, baseUri: String, charsetName: String?, parser: Parser): Document {

@@ -48,7 +48,7 @@ jobs:
       - name: Run Windows tests
         if: runner.os == 'Windows'
         run: |
-          foreach ($module in 'ksoup-test', 'ksoup-test-kotlinx', 'ksoup-test-okio', 'ksoup-network-test') {
+          foreach ($module in 'ksoup-test', 'ksoup-test-kotlinx', 'ksoup-test-okio', 'ksoup-network', 'ksoup-network-test') {
             .\kotlin.bat test --platform mingwX64 -m $module
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }

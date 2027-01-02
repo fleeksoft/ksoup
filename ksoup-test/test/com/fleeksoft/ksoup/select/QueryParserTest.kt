@@ -17,6 +17,23 @@ import kotlin.test.assertSame
 class QueryParserTest {
 
     @Test
+    fun nthSelectorsAcceptWhitespaceAroundOffset() {
+        val doc = Ksoup.parse("<ul><li>A<li>B<li>C<li>D</ul>")
+        assertEquals("A C", doc.select("li:nth-child(2n + 1)").text())
+        assertEquals("A B", doc.select("li:nth-of-type(-n + 2)").text())
+        assertEquals("B D", doc.select("li:nth-last-child(2n - 1)").text())
+        assertEquals("C D", doc.select("li:nth-last-of-type(-n\t+\n2)").text())
+        assertEquals("A C", doc.select("li:nth-child(+2n+ 1)").text())
+    }
+
+    @Test
+    fun nthSelectorsRejectMalformedOffsets() {
+        for (arg in listOf("n 2", "n2", "2 n + 1", "2n + -1", "2n + 1 2", "2n -")) {
+            assertFailsWith<SelectorParseException>(arg) { QueryParser.parse("li:nth-child($arg)") }
+        }
+    }
+
+    @Test
     fun testConsumeSubQuery() {
         val doc: Document = Ksoup.parse(
             "<html><head>h</head><body>" +
