@@ -74,10 +74,10 @@ class XmlDeclaration(name: String, private val isDeclaration: Boolean) : LeafNod
     }
 
     override fun createClone(): Node {
-        return XmlDeclaration(this.value as String, this.isDeclaration)
+        return XmlDeclaration(name(), isDeclaration)
     }
 
     override fun clone(): XmlDeclaration {
-        return this.clone()
+        return super.clone() as XmlDeclaration
     }
 }

@@ -19,7 +19,6 @@ import com.fleeksoft.ksoup.internal.StringUtil.releaseBuilder
 import com.fleeksoft.ksoup.parser.ParseSettings
 import com.fleeksoft.ksoup.ported.Consumer
 import com.fleeksoft.ksoup.ported.KCloneable
-import com.fleeksoft.ksoup.ported.LinkedList
 import com.fleeksoft.ksoup.select.NodeFilter
 import com.fleeksoft.ksoup.select.NodeVisitor
 import kotlin.js.ExperimentalJsExport
@@ -887,25 +886,32 @@ public abstract class Node protected constructor() : KCloneable<Node> {
      */
     // MethodDoesntCallSuperMethod: because it does call super.clone in doClone - analysis just isn't following
     override fun clone(): Node {
-        val thisClone = doClone(null) // splits for orphan
-
+        val forms = mutableListOf<Pair<FormElement, FormElement>>()
+        fun copyNode(source: Node, parent: Node?): Node {
+            val copy = source.doClone(parent)
+            if (source is FormElement) forms.add(source to (copy as FormElement))
+            return copy
+        }
 
         // Queue up nodes that need their children cloned (BFS).
-        val nodesToProcess: LinkedList<Node> = mutableListOf()
+        val thisClone = copyNode(this, null)
+        val nodesToProcess = ArrayDeque<Node>()
         nodesToProcess.add(thisClone)
 
-        while (!nodesToProcess.isEmpty()) {
-            val currParent: Node = nodesToProcess.removeAt(0)
+        while (nodesToProcess.isNotEmpty()) {
+            val currParent = nodesToProcess.removeFirst()
 
             val size = currParent.childNodeSize()
             for (i in 0..<size) {
                 val childNodes: MutableList<Node> = currParent.ensureChildNodes()
-                val childClone: Node = childNodes[i].doClone(currParent)
+                val childClone = copyNode(childNodes[i], currParent)
                 childNodes[i] = childClone
                 nodesToProcess.add(childClone)
             }
         }
 
+        // A form can refer to a control in a later branch of the tree.
+        for ((form, copy) in forms) form.copyLinksTo(copy, this, thisClone)
         return thisClone
     }
 

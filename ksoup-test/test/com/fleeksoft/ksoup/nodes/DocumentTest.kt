@@ -150,6 +150,47 @@ class DocumentTest {
     }
 
     @Test
+    fun testCloneXmlWithDeclarationAndCData() {
+        val original = Ksoup.parseXml("<?xml version='1.0'?><r><![CDATA[x<y]]></r>")
+        val copy = original.clone()
+        val declaration = assertIs<XmlDeclaration>(copy.childNode(0))
+        val data = assertIs<CDataNode>(copy.expectFirst("r").childNode(0))
+        assertEquals(original.outerHtml(), copy.outerHtml())
+        declaration.attr("version", "1.1")
+        data.text("changed")
+        assertEquals("1.0", original.childNode(0).attr("version"))
+        assertEquals("x<y", original.expectFirst("r").text())
+    }
+
+    @Test
+    fun testCloneForm() {
+        val doc = Ksoup.parse("<form id=f><input name=a><button>Go</button></form>", "https://example.org/")
+        val original = doc.forms().single()
+        val copy = original.clone()
+        assertEquals(original.outerHtml(), copy.outerHtml())
+        assertEquals(original.baseUri(), copy.baseUri())
+        assertEquals(listOf("input", "button"), copy.elements().map { it.tagName() })
+        assertSame(copy.expectFirst("input"), copy.elements()[0])
+        copy.elements()[0].attr("name", "b")
+        assertEquals("a", original.elements()[0].attr("name"))
+        assertTrue(assertIs<FormElement>(original.shallowClone()).elements().isEmpty())
+    }
+
+    @Test
+    fun testCloneDocumentWithDisjointFormControls() {
+        // The parser closes this form before inserting its controls.
+        val doc = Ksoup.parse("<table><tr><form><input type=hidden id=a><td><input id=b></td></tr></table>")
+        val copy = doc.clone()
+        val form = copy.forms().single()
+        assertEquals(0, form.childNodeSize())
+        assertEquals(listOf(copy.expectFirst("#a"), copy.expectFirst("#b")), form.elements().toList())
+        assertTrue(form.clone().elements().isEmpty())
+        copy.expectFirst("#a").remove()
+        assertEquals(1, form.elements().size)
+        assertEquals(2, doc.forms().single().elements().size)
+    }
+
+    @Test
     fun testClonesDeclarations() {
         val doc = Ksoup.parse("<!DOCTYPE html><html><head><title>Doctype test")
         val clone = doc.clone()

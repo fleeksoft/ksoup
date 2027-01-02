@@ -2,6 +2,7 @@ package com.fleeksoft.ksoup.helper
 
 import com.fleeksoft.charset.Charsets
 import com.fleeksoft.charset.toByteArray
+import com.fleeksoft.io.FilterInputStream
 import com.fleeksoft.io.InputStream
 import com.fleeksoft.io.byteInputStream
 import com.fleeksoft.io.inputStream
@@ -192,6 +193,35 @@ class DataUtilTest {
         doc = TestHelper.parseResource(resourceName = "bomtests/bom_utf32le.html", baseUri = "http://example.com")
         assertContains(doc.title(), "UTF-32LE")
         assertContains(doc.text(), "가각갂갃간갅")
+    }
+
+    @Test
+    fun testStreamAutoDetectReplaysShortDocument() {
+        val html = "<meta charset=utf-8><p>café</p><p>two</p>"
+        val input = object : FilterInputStream(html.byteInputStream()) {
+            var closed = false
+            override fun close() {
+                closed = true
+                super.close()
+            }
+        }
+        val streamer = DataUtil.streamParser(input, "https://example.org/", null, Parser.htmlParser())
+        assertFalse(input.closed)
+        assertNull(streamer.document().selectFirst("p"))
+        assertEquals("café", streamer.expectNext("p").text())
+        assertEquals("two", streamer.expectNext("p").text())
+        assertNull(streamer.selectNext("p"))
+        assertTrue(input.closed)
+    }
+
+    @Test
+    fun testStreamAutoDetectAtReadLimit() {
+        for (size in listOf(8, 5119, 5120, 5121)) {
+            val text = "x".repeat(size - 7)
+            val input = "<p>$text</p>".byteInputStream()
+            val doc = DataUtil.streamParser(input, "", null, Parser.htmlParser()).complete()
+            assertEquals(text, doc.expectFirst("p").text(), "input size $size")
+        }
     }
 
     @Test

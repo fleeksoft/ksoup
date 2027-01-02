@@ -65,9 +65,8 @@ public object DataUtil {
      * @throws com.fleeksoft.io.exception.IOException on IO error
      */
     fun streamParser(input: InputStream, baseUri: String, charset: Charset?, parser: Parser): StreamParser {
+        val charsetDoc = detectCharset(openStream(input), baseUri, charset?.name(), parser, reuseDocument = false)
         val streamer = StreamParser(parser)
-        val charsetName: String? = charset?.name()
-        val charsetDoc: CharsetDoc = detectCharset(openStream(input), baseUri, charsetName, parser)
         try {
             val reader = SimpleStreamReader(charsetDoc.input, charsetDoc.charset)
             streamer.parse(reader, baseUri) // initializes the parse and the document, but does not step() it
@@ -109,6 +108,14 @@ public object DataUtil {
         baseUri: String,
         charsetName: String?,
         parser: Parser
+    ): CharsetDoc = detectCharset(input, baseUri, charsetName, parser, reuseDocument = true)
+
+    private fun detectCharset(
+        input: ControllableInputStream,
+        baseUri: String,
+        charsetName: String?,
+        parser: Parser,
+        reuseDocument: Boolean
     ): CharsetDoc {
         var effectiveCharsetName: String? = charsetName
 
@@ -168,8 +175,8 @@ public object DataUtil {
                 foundCharset = foundCharset.trim { it <= ' ' }.replace("[\"']".toRegex(), "")
                 effectiveCharsetName = foundCharset
                 doc = null
-            } else if (input.baseReadFully()) { // if we have read fully, and the charset was correct, keep that current parse
-                // but don't close input in streamer
+            } else if (reuseDocument && input.baseReadFully()) {
+                // Only eager parsing can reuse this document. Streaming must replay the rewound input.
                 input.close()
             } else {
                 doc = null

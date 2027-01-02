@@ -5,9 +5,44 @@ import com.fleeksoft.ksoup.select.NodeFilter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotSame
 import kotlin.test.assertTrue
 
 class LeafNodeTest {
+
+    @Test
+    fun testCloneCData() {
+        val original = CDataNode("a < b  & c")
+        val copy = original.clone()
+        assertNotSame(original, copy)
+        assertEquals("<![CDATA[a < b  & c]]>", copy.outerHtml())
+        copy.text("changed")
+        assertEquals("a < b  & c", original.text())
+    }
+
+    @Test
+    fun testCloneXmlDeclaration() {
+        val declaration = XmlDeclaration("xml", false)
+        declaration.attr("version", "1.0")
+        val copy = declaration.clone()
+        assertEquals("xml", copy.name())
+        assertEquals(declaration.outerHtml(), copy.outerHtml())
+        copy.attr("version", "1.1")
+        assertEquals("1.0", declaration.attr("version"))
+    }
+
+    @Test
+    fun testCloneLeafWithAttributes() {
+        for (node in listOf(Comment("comment"), DataNode("data"), CDataNode("cdata"))) {
+            node.attr("key", "value")
+            val copy = node.clone()
+            assertEquals(node.nodeName(), copy.nodeName())
+            assertEquals(node.outerHtml(), copy.outerHtml())
+            assertEquals("value", copy.attr("key"))
+            copy.attr("key", "changed")
+            assertEquals("value", node.attr("key"))
+        }
+    }
 
     @Test
     fun doesNotGetAttributesTooEasily() {

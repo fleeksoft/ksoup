@@ -77,7 +77,7 @@ public class DataNode(data: String) : LeafNode(data) {
     }
 
     override fun createClone(): Node {
-        return DataNode(value as String)
+        return DataNode(getWholeData())
     }
 
     override fun clone(): DataNode {

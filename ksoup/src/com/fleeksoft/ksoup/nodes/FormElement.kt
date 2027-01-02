@@ -9,10 +9,8 @@
 package com.fleeksoft.ksoup.nodes
 
 import com.fleeksoft.ksoup.internal.SharedConstants
-import com.fleeksoft.ksoup.internal.StringUtil
 import com.fleeksoft.ksoup.parser.Tag
 import com.fleeksoft.ksoup.select.Elements
-import com.fleeksoft.ksoup.select.QueryParser
 import com.fleeksoft.ksoup.select.Selector
 
 /**
@@ -58,6 +56,27 @@ public class FormElement(tag: Tag, baseUri: String?, attributes: Attributes?) : 
     protected override fun removeChild(out: Node) {
         super.removeChild(out)
         linkedEls.remove(out)
+    }
+
+    override fun createClone(): Node = FormElement(tag, null, null)
+
+    override fun shallowClone(): FormElement = FormElement(tag, baseUri(), attributes?.clone())
+
+    // Controls may be siblings of the form. Follow their paths within the copied subtree only.
+    internal fun copyLinksTo(copy: FormElement, root: Node, rootCopy: Node) {
+        val path = ArrayDeque<Int>()
+        for (control in linkedEls) {
+            path.clear()
+            var node: Node? = control
+            while (node != null && node !== root) {
+                path.addFirst(node.siblingIndex())
+                node = node.parentNode()
+            }
+            if (node == null) continue
+            var target = rootCopy
+            for (index in path) target = target.childNode(index)
+            copy.addElement(target as Element)
+        }
     }
 
     override fun clone(): FormElement {

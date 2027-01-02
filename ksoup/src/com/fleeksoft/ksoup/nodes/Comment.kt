@@ -35,7 +35,7 @@ public class Comment(data: String) : LeafNode(data) {
     }
 
     override fun createClone(): Node {
-        return Comment(value as String)
+        return Comment(getData())
     }
 
     override fun clone(): Comment {

@@ -129,6 +129,37 @@ class NodeTest {
     Test for an issue with Java's abs URL handler.
      */
     @Test
+    fun testAbsUrlWithQuestionMarkInBaseFragment() {
+        val doc = Ksoup.parse("<a href='item'>Link</a>", "https://example.org/path/p#section?sort=asc")
+        val link = doc.expectFirst("a")
+        assertEquals("https://example.org/path/item", link.absUrl("href"))
+        link.attr("href", "#new")
+        assertEquals("https://example.org/path/p#new", link.absUrl("href"))
+        doc.setBaseUri("https://example.org/path/p?keep=1#section?sort=asc")
+        assertEquals("https://example.org/path/p?keep=1#new", link.absUrl("href"))
+    }
+
+    @Test
+    fun testAbsUrlWithDelimitersAfterHost() {
+        for (suffix in listOf("?next=/a/b", "#section/a?sort=asc", "#page?next=/a/b")) {
+            val doc = Ksoup.parse("<a href='item'>Link</a>", "https://example.org$suffix")
+            assertEquals("https://example.org/item", doc.expectFirst("a").absUrl("href"), suffix)
+        }
+    }
+
+    @Test
+    fun testAbsUrlPreservesDirectoryAndEmptySegments() {
+        val link = Ksoup.parse("<a href='..'>Up</a>", "https://example.org/a/b/c").expectFirst("a")
+        assertEquals("https://example.org/a/", link.absUrl("href"))
+        link.attr("href", "images//pic.jpg")
+        assertEquals("https://example.org/a/b/images//pic.jpg", link.absUrl("href"))
+        link.attr("href", "../..?page=1#top")
+        assertEquals("https://example.org/?page=1#top", link.absUrl("href"))
+        link.attr("href", "/images//../pic.jpg")
+        assertEquals("https://example.org/images/pic.jpg", link.absUrl("href"))
+    }
+
+    @Test
     fun absHandlesRelativeQuery() {
         val doc =
             Ksoup.parse("<a href='?foo'>One</a> <a href='bar.html?foo'>Two</a>", "https://ksoup.org/path/file?bar")

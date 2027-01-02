@@ -33,7 +33,7 @@ public class CDataNode(text: String?) : TextNode(text!!) {
             .append("]]>")
     }
 
-    override fun clone(): CDataNode {
-        return this.clone()
-    }
+    override fun createClone(): Node = CDataNode(getWholeText())
+
+    override fun clone(): CDataNode = super.clone() as CDataNode
 }
